@@ -7,25 +7,32 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-top: #f2fbf5;
-      --bg-mid: #dff5e7;
-      --bg-bottom: #c9ebd5;
-      --surface: rgba(255, 255, 255, 0.84);
-      --surface-strong: rgba(255, 255, 255, 0.94);
-      --surface-soft: rgba(226, 246, 233, 0.72);
-      --border: rgba(24, 118, 72, 0.12);
-      --text-primary: #0f291c;
-      --text-secondary: #466857;
-      --text-muted: #6c8c7c;
-      --accent: #16a34a;
-      --accent-dark: #12803a;
-      --accent-soft: rgba(22, 163, 74, 0.12);
-      --shadow-card: 0 10px 30px rgba(17, 94, 56, 0.08);
-      --shadow-btn: 0 8px 20px rgba(22, 163, 74, 0.24);
-      --radius-xl: 24px;
-      --radius-lg: 20px;
-      --radius-md: 16px;
+      --text-primary: #0d1726;
+      --text-secondary: #43536b;
+      --text-muted: #6e7f99;
+
+      /* Liquid Glass поверхности */
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.74);
+      --glass-btn: rgba(255, 255, 255, 0.64);
+      --glass-btn-hover: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-subtle: rgba(15, 23, 42, 0.08);
+      --glass-highlight: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.05);
+      --glass-shadow: 0 14px 34px rgba(15, 35, 65, 0.08), 0 2px 8px rgba(15, 35, 65, 0.04);
+      --glass-btn-shadow: 0 8px 20px rgba(15, 35, 65, 0.09), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+
+      /* Акценты */
+      --accent: #0ea5e9;
+      --accent-emerald: #10b981;
+      --accent-dark: #0284c7;
+      --accent-soft: rgba(14, 165, 233, 0.13);
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
       --radius-pill: 999px;
+
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -41,19 +48,31 @@
       min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text-primary);
-      background:
-        radial-gradient(circle at 15% 8%, rgba(134, 239, 172, 0.42), transparent 46%),
-        radial-gradient(circle at 88% 18%, rgba(167, 243, 208, 0.5), transparent 44%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
+      background-color: #e9f1fb;
       overflow-x: hidden;
     }
 
+    /* Современный многослойный фон под жидкое стекло */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.62) 0%, transparent 46%),
+        radial-gradient(circle at 88% 16%, rgba(167, 243, 208, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 78% 82%, rgba(196, 181, 253, 0.52) 0%, transparent 50%),
+        radial-gradient(circle at 18% 86%, rgba(186, 230, 253, 0.58) 0%, transparent 48%),
+        linear-gradient(160deg, #f5f9ff 0%, #eaf3fc 48%, #e6f4f1 100%);
+    }
+
     .app-shell {
+      position: relative;
+      z-index: 1;
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 28px);
+      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 30px);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -64,22 +83,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      min-height: 40px;
+      min-height: 44px;
     }
 
+    /* Стеклянный бейдж бренда */
     .brand-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+      gap: 9px;
+      padding: 9px 16px;
       border-radius: var(--radius-pill);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(17, 94, 56, 0.06);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-btn-shadow);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text-primary);
     }
 
@@ -87,64 +108,126 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
     }
 
-    .ios-btn-ghost {
-      border: 1px solid var(--border);
-      background: var(--surface);
+    /* Кнопка в стиле Liquid Glass */
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 100%);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 9px 14px;
+      padding: 10px 16px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      font-family: inherit;
       cursor: pointer;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 4px 14px rgba(17, 94, 56, 0.06);
-      transition: transform 0.14s ease, background-color 0.18s ease;
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      box-shadow: var(--glass-btn-shadow);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ios-btn-ghost:active {
-      transform: scale(0.96);
-      background: var(--surface-strong);
+    .glass-btn:active {
+      transform: scale(0.95);
+      background: var(--glass-btn-hover);
+      box-shadow: 0 4px 12px rgba(15, 35, 65, 0.08), inset 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
+    /* Главная акцентная кнопка Liquid Glass */
+    .glass-btn-primary {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92) 0%, rgba(16, 185, 129, 0.92) 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow:
+        0 12px 28px rgba(14, 165, 233, 0.28),
+        0 4px 10px rgba(16, 185, 129, 0.18),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 2px rgba(6, 78, 59, 0.22);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .glass-btn-primary:active {
+      transform: scale(0.97);
+      filter: brightness(0.96);
+    }
+
+    .glass-btn-secondary {
+      width: 100%;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: var(--glass-btn-shadow);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Стеклянные карточки */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
+      border: 1px solid var(--glass-border);
       border-radius: var(--radius-xl);
       padding: 18px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
     }
 
     .hero-card {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(227, 248, 234, 0.86));
       text-align: center;
-      padding: 22px 18px;
+      padding: 22px 16px 18px;
     }
 
     .hero-eyebrow {
       display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--accent-dark);
-      background: var(--accent-soft);
-      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      padding: 6px 13px;
       border-radius: var(--radius-pill);
       margin-bottom: 12px;
     }
 
     .hero-title {
       margin: 0 0 6px;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
     }
 
     .hero-subtitle {
@@ -161,10 +244,11 @@
     }
 
     .time-box {
-      background: var(--surface-strong);
-      border: 1px solid rgba(22, 163, 74, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 16px rgba(15, 35, 65, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       border-radius: var(--radius-md);
-      padding: 12px 6px;
+      padding: 12px 4px;
     }
 
     .time-val {
@@ -189,13 +273,13 @@
     }
 
     .metric-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
+      border: 1px solid var(--glass-border);
       border-radius: var(--radius-lg);
       padding: 16px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
     }
 
     .metric-label {
@@ -232,11 +316,28 @@
       gap: 8px;
     }
 
+    .quote-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .section-title {
       margin: 0;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
+    }
+
+    .quote-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
     }
 
     .quote-text {
@@ -244,48 +345,18 @@
       font-size: 15px;
       line-height: 1.5;
       color: var(--text-primary);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .quote-text.switching {
+      opacity: 0.25;
+      transform: translateY(2px);
     }
 
     .actions-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .ios-btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: var(--radius-lg);
-      padding: 15px 18px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(180deg, #1db954 0%, var(--accent-dark) 100%);
-      box-shadow: var(--shadow-btn);
-      cursor: pointer;
-      transition: transform 0.14s ease, filter 0.18s ease;
-    }
-
-    .ios-btn-primary:active {
-      transform: scale(0.98);
-      filter: brightness(0.97);
-    }
-
-    .ios-btn-secondary {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px 18px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      background: var(--surface-strong);
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .ios-btn-secondary:active {
-      transform: scale(0.98);
+      gap: 12px;
     }
 
     .form-group {
@@ -301,15 +372,15 @@
 
     .form-label {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-secondary);
       padding-left: 2px;
     }
 
-    .ios-input {
+    .glass-input {
       width: 100%;
-      border: 1px solid rgba(24, 118, 72, 0.18);
-      background: var(--surface-strong);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.76);
       color: var(--text-primary);
       border-radius: var(--radius-md);
       padding: 13px 14px;
@@ -317,20 +388,22 @@
       font-weight: 600;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
-    .ios-input:focus {
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.94);
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
     }
 
     .status-toast {
       text-align: center;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent-dark);
-      min-height: 18px;
+      min-height: 20px;
     }
 
     .hidden {
@@ -339,19 +412,21 @@
   </style>
 </head>
 <body>
+  <div class="ambient-bg"></div>
+
   <main class="app-shell">
     <header class="top-bar">
       <div class="brand-pill">
         <span class="brand-dot"></span>
         <span>NoSmoke</span>
       </div>
-      <button id="toggleViewBtn" class="ios-btn-ghost" type="button">Настройки</button>
+      <button id="toggleViewBtn" class="glass-btn" type="button">Настройки</button>
     </header>
 
     <!-- Главный экран счётчика -->
     <section id="dashboardView" class="actions-stack">
       <div class="card hero-card">
-        <span class="hero-eyebrow">Лёгкие дышат чище</span>
+        <span class="hero-eyebrow">Чистое дыхание</span>
         <h1 class="hero-title">Свобода от сигарет</h1>
         <p id="startDateText" class="hero-subtitle">Отсчёт запущен</p>
 
@@ -388,7 +463,7 @@
         </div>
         <div class="metric-card">
           <div class="metric-label">Время на перекуры</div>
-          <div id="savedTimeVal" class="metric-value">0 ч</div>
+          <div id="savedTimeVal" class="metric-value">0 мин</div>
           <div class="metric-sub">возвращено себе</div>
         </div>
         <div class="metric-card">
@@ -400,14 +475,17 @@
 
       <div class="card quote-card">
         <div class="quote-header">
-          <h2 class="section-title">Настрой на день</h2>
-          <button id="nextQuoteBtn" class="ios-btn-ghost" type="button">Новая мысль</button>
+          <div class="quote-title-wrap">
+            <h2 class="section-title">Настрой на день</h2>
+            <span id="quoteCounter" class="quote-badge">1 / 15</span>
+          </div>
+          <button id="nextQuoteBtn" class="glass-btn" type="button">Новая мысль</button>
         </div>
         <p id="quoteText" class="quote-text"></p>
       </div>
 
       <div class="actions-stack">
-        <button id="shareBtn" class="ios-btn-primary" type="button">Поделиться прогрессом</button>
+        <button id="shareBtn" class="glass-btn-primary" type="button">Поделиться прогрессом</button>
         <div id="toastText" class="status-toast"></div>
       </div>
     </section>
@@ -420,46 +498,56 @@
       <form id="settingsForm">
         <div class="form-group">
           <label class="form-label" for="quitDateInput">Когда бросил курить (дата и время)</label>
-          <input id="quitDateInput" class="ios-input" type="datetime-local" required />
+          <input id="quitDateInput" class="glass-input" type="datetime-local" required />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="cigsPerDayInput">Сколько сигарет в день выкуривал</label>
-          <input id="cigsPerDayInput" class="ios-input" type="number" min="1" max="200" step="1" required />
+          <input id="cigsPerDayInput" class="glass-input" type="number" min="1" max="200" step="1" required />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="packPriceInput">Цена одной пачки (₽)</label>
-          <input id="packPriceInput" class="ios-input" type="number" min="1" max="10000" step="1" required />
+          <input id="packPriceInput" class="glass-input" type="number" min="1" max="50000" step="1" required />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="cigsInPackInput">Сигарет в пачке</label>
-          <input id="cigsInPackInput" class="ios-input" type="number" min="1" max="100" step="1" required />
+          <input id="cigsInPackInput" class="glass-input" type="number" min="1" max="100" step="1" required />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="minsPerCigInput">Минут на одну сигарету (в среднем)</label>
-          <input id="minsPerCigInput" class="ios-input" type="number" min="1" max="60" step="1" required />
+          <input id="minsPerCigInput" class="glass-input" type="number" min="1" max="60" step="1" required />
         </div>
 
         <div class="actions-stack">
-          <button class="ios-btn-primary" type="submit">Сохранить и запустить</button>
-          <button id="cancelSettingsBtn" class="ios-btn-secondary" type="button">Назад к счётчику</button>
+          <button class="glass-btn-primary" type="submit">Сохранить и запустить</button>
+          <button id="cancelSettingsBtn" class="glass-btn-secondary" type="button">Назад к счётчику</button>
         </div>
       </form>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "nosmoke_settings_v1";
+    const STORAGE_KEY = "nosmoke_settings_v2";
 
     const QUOTES = [
       "Каждый свободный час — это не лишение, а возвращённый ресурс для себя и своих дел.",
       "Тяга к сигарете — это короткая волна. Она накатывает и проходит, если не подкармливать её.",
       "Дышать полной грудью без дыма и запаха — базовый комфорт, к которому быстро привыкаешь в плюс.",
       "Деньги, которые раньше уходили в дым, теперь работают на реальные покупки, поездки и спокойствие.",
-      "Не нужно доказывать себе силу воли каждую минуту — достаточно просто не делать первую затяжку сегодня."
+      "Не нужно доказывать себе силу воли каждую минуту — достаточно просто не делать первую затяжку сегодня.",
+      "Организм начинает перестраиваться с первых часов — каждый тик таймера уже в твою пользу.",
+      "Перекур редко решал проблему — чаще он просто ставил дело на паузу и забирал время.",
+      "Спокойная голова без никотиновых качелей стоит намного дороже любой пачки.",
+      "Свобода от дыма чувствуется сильнее всего по утрам: просыпаешься легче и без лишней тяжести.",
+      "Небольшой шаг каждый день даёт крупный результат через неделю, месяц и полгода.",
+      "Когда не нужно следить за запасом сигарет и зажигалкой, исчезает лишняя мелкая суета.",
+      "Сэкономленные рубли легко превратить во что-то осязаемое — от вкусного ужина до новой вещи.",
+      "Если накрыло желание — выпей воды, смени обстановку или отвлекись на пару минут, волна спадёт.",
+      "Ты не теряешь часть себя без сигарет — ты возвращаешь себе контроль над привычкой.",
+      "Каждый чистый день закрепляет новую норму: не курить становится проще и естественнее."
     ];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -486,7 +574,7 @@
       };
 
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nosmoke_settings_v1");
         if (!raw) return defaults;
         return { ...defaults, ...JSON.parse(raw) };
       } catch (e) {
@@ -512,6 +600,14 @@
     const cigsInPackInput = document.getElementById("cigsInPackInput");
     const minsPerCigInput = document.getElementById("minsPerCigInput");
 
+    function fillSettingsForm() {
+      quitDateInput.value = settings.quitAt;
+      cigsPerDayInput.value = settings.cigsPerDay;
+      packPriceInput.value = settings.packPrice;
+      cigsInPackInput.value = settings.cigsInPack;
+      minsPerCigInput.value = settings.minsPerCig;
+    }
+
     function showView(viewName) {
       const isSettings = viewName === "settings";
       settingsView.classList.toggle("hidden", !isSettings);
@@ -519,16 +615,29 @@
       toggleViewBtn.textContent = isSettings ? "Счётчик" : "Настройки";
 
       if (isSettings) {
-        quitDateInput.value = settings.quitAt;
-        cigsPerDayInput.value = settings.cigsPerDay;
-        packPriceInput.value = settings.packPrice;
-        cigsInPackInput.value = settings.cigsInPack;
-        minsPerCigInput.value = settings.minsPerCig;
+        fillSettingsForm();
       }
     }
 
-    function renderQuote() {
-      document.getElementById("quoteText").textContent = QUOTES[quoteIndex % QUOTES.length];
+    function renderQuote(animate = false) {
+      const quoteEl = document.getElementById("quoteText");
+      const counterEl = document.getElementById("quoteCounter");
+      if (!quoteEl) return;
+
+      const idx = ((quoteIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+      if (counterEl) {
+        counterEl.textContent = `${idx + 1} / ${QUOTES.length}`;
+      }
+
+      if (animate) {
+        quoteEl.classList.add("switching");
+        setTimeout(() => {
+          quoteEl.textContent = QUOTES[idx];
+          quoteEl.classList.remove("switching");
+        }, 120);
+      } else {
+        quoteEl.textContent = QUOTES[idx];
+      }
     }
 
     function showToast(msg) {
@@ -536,7 +645,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         toastText.textContent = "";
-      }, 2800);
+      }, 2600);
     }
 
     function updateCounter() {
@@ -573,8 +682,8 @@
       document.getElementById("paceVal").textContent = `${settings.cigsPerDay} / дн`;
       document.getElementById("pricePaceSub").textContent = `${settings.packPrice} ₽ за пачку`;
 
-      const dt = new Date(startMs);
       if (Number.isFinite(startMs)) {
+        const dt = new Date(startMs);
         const formatted = dt.toLocaleString("ru-RU", {
           day: "2-digit",
           month: "2-digit",
@@ -613,8 +722,8 @@
     cancelSettingsBtn.addEventListener("click", () => showView("dashboard"));
 
     nextQuoteBtn.addEventListener("click", () => {
-      quoteIndex += 1;
-      renderQuote();
+      quoteIndex = (quoteIndex + 1) % QUOTES.length;
+      renderQuote(true);
     });
 
     shareBtn.addEventListener("click", async () => {
@@ -623,10 +732,28 @@
       const cigsText = document.getElementById("cigsVal").textContent;
       const text = `Я уже ${daysText} дн. без сигарет: не выкурено ${cigsText} шт., сэкономлено ${moneyText}.`;
 
-      if (tg && typeof tg.sendData === "function") {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         try {
-          tg.sendData(JSON.stringify({ type: "progress_share", text }));
+          await navigator.clipboard.writeText(text);
+          showToast("Прогресс скопирован в буфер обмена");
+          return;
         } catch (err) {}
       }
 
-      if (navigator.cl
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "NoSmoke", text });
+          return;
+        } catch (err) {}
+      }
+
+      showToast(text);
+    });
+
+    fillSettingsForm();
+    renderQuote(false);
+    updateCounter();
+    setInterval(updateCounter, 1000);
+  </script>
+</body>
+</html>
