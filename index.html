@@ -64,11 +64,33 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 78% 55% at 14% 8%, rgba(103, 232, 249, 0.65) 0%, transparent 62%),
-        radial-gradient(ellipse 72% 58% at 88% 14%, rgba(147, 197, 253, 0.62) 0%, transparent 64%),
-        radial-gradient(ellipse 80% 62% at 82% 86%, rgba(196, 181, 253, 0.56) 0%, transparent 65%),
-        radial-gradient(ellipse 74% 56% at 16% 88%, rgba(167, 243, 208, 0.58) 0%, transparent 64%),
-        linear-gradient(165deg, #f7fbff 0%, #e8f1fc 52%, #e5eefb 100%);
+        radial-gradient(ellipse 82% 58% at 18% 12%, rgba(110, 231, 183, 0.52) 0%, transparent 64%),
+        radial-gradient(ellipse 76% 56% at 86% 18%, rgba(167, 243, 208, 0.48) 0%, transparent 65%),
+        radial-gradient(ellipse 84% 64% at 76% 84%, rgba(153, 246, 228, 0.44) 0%, transparent 66%),
+        radial-gradient(ellipse 78% 58% at 22% 86%, rgba(187, 247, 208, 0.50) 0%, transparent 65%),
+        linear-gradient(165deg, #f4fbf7 0%, #e7f6ee 52%, #e3f2ea 100%);
+    }
+
+    .ambient-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.14'%3E  %3C!-- Лёгкие (левая и правая доля + трахея) --%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3C!-- Листок / свежий побег --%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3C!-- Пульс / кардиолиния --%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3C!-- Воздушные волны / глубокий вдох --%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3C!-- Щит чистоты / защита --%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3C!-- Маленький листок внизу по центру --%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      background-repeat: repeat;
+      opacity: 0.9;
+    }
+
+    .ambient-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(5, 150, 105, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      opacity: 0.55;
     }
 
     .ambient-orb {
@@ -261,13 +283,28 @@
     .card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(162deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
-      border: 1px solid var(--glass-edge);
+      background:
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.12), transparent 58%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.82) 0%, rgba(236, 253, 245, 0.56) 100%);
+      border: 1px solid rgba(209, 250, 229, 0.95);
       border-radius: var(--radius-xl);
       padding: 18px;
       box-shadow: var(--glass-elevation), var(--glass-refraction);
       backdrop-filter: blur(30px) saturate(195%);
       -webkit-backdrop-filter: blur(30px) saturate(195%);
+    }
+
+    .card::before,
+    .metric-card::before,
+    .mid-quote-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.09'%3E  %3Cpath d='M26 24c0-8 7-14 15-14 0 8-6 15-15 14zm0 0v10'/%3E  %3Cpath d='M92 98h8l3-7 5 14 4-9 2 2h9'/%3E  %3Cpath d='M28 104c3-2.5 7-2.5 10 0s7 2.5 10 0'/%3E  %3Cpath d='M104 22v7m-4 0c-5 0-8 4-8 10v5c0 3 2 4 5 4 2 0 4-1 4-4V29zm5 0c5 0 8 4 8 10v5c0 3-2 4-5 4-2 0-4-1-4-4V29z'/%3E%3C/g%3E%3C/svg%3E") repeat,
+        radial-gradient(circle at 12% 8%, rgba(110, 231, 183, 0.14), transparent 55%);
+      background-size: 140px 140px, 100% 100%;
     }
 
     /* Главная карточка с акцентом на ДНИ */
@@ -575,8 +612,10 @@
     .metric-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(162deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
-      border: 1px solid var(--glass-edge);
+      background:
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.11), transparent 60%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 253, 244, 0.54) 100%);
+      border: 1px solid rgba(209, 250, 229, 0.92);
       border-radius: var(--radius-lg);
       padding: 14px;
       box-shadow: var(--glass-elevation), var(--glass-refraction);
