@@ -2211,7 +2211,8 @@
     }
 
     // Счётчик уникальных пользователей через Google Apps Script Web App
-    const ANALYTICS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbvr2bc-tkUCa7EX--SrhpBHw_HtWiucGRTto9nokda-TgcCb0y2JuJ3BgakYQR15kqxtQ";
+    // Вставь сюда ПОЛНУЮ ссылку веб-приложения вида: https://script.google.com/macros/s/....../exec
+    const ANALYTICS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyr2bc-tkUCa7EX--SrhpBHw_HtWiucGRTto9nokda-TgcCb0y2JuJ3BgakYQR15kqxtQ/exec";
     const USERS_COUNT_CACHE_KEY = "nosmoke_global_users_v1";
 
     function renderCachedUsersCount() {
@@ -2255,15 +2256,19 @@
       renderCachedUsersCount();
       if (!ANALYTICS_WEBHOOK_URL) return;
 
+      const cleanUrl = ANALYTICS_WEBHOOK_URL.trim();
+      if (!cleanUrl.startsWith("https://script.google.com/macros/s/")) return;
+
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
       const uid = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateAnonId();
 
       try {
-        const sep = ANALYTICS_WEBHOOK_URL.indexOf("?") === -1 ? "?" : "&";
-        const endpoint = `${ANALYTICS_WEBHOOK_URL}${sep}uid=${encodeURIComponent(uid)}`;
-        const resp = await fetch(endpoint, { method: "GET" });
+        const sep = cleanUrl.indexOf("?") === -1 ? "?" : "&";
+        const endpoint = `${cleanUrl}${sep}uid=${encodeURIComponent(uid)}`;
+        const resp = await fetch(endpoint, { method: "GET", redirect: "follow" });
         if (!resp.ok) return;
-        const data = await resp.json();
+        const text = await resp.text();
+        const data = JSON.parse(text);
         if (data && typeof data.count !== "undefined") {
           setGlobalUsersCount(data.count);
         }
