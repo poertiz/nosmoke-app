@@ -7,29 +7,36 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --text-primary: #0d1726;
-      --text-secondary: #43536b;
-      --text-muted: #6e7f99;
+      --text-primary: #0b1422;
+      --text-secondary: #3f516b;
+      --text-muted: #667892;
 
-      /* Liquid Glass поверхности */
-      --glass-bg: rgba(255, 255, 255, 0.56);
-      --glass-bg-strong: rgba(255, 255, 255, 0.74);
-      --glass-btn: rgba(255, 255, 255, 0.64);
-      --glass-btn-hover: rgba(255, 255, 255, 0.86);
-      --glass-border: rgba(255, 255, 255, 0.78);
-      --glass-border-subtle: rgba(15, 23, 42, 0.08);
-      --glass-highlight: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.05);
-      --glass-shadow: 0 14px 34px rgba(15, 35, 65, 0.08), 0 2px 8px rgba(15, 35, 65, 0.04);
-      --glass-btn-shadow: 0 8px 20px rgba(15, 35, 65, 0.09), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+      /* Origin OS 7 Liquid Glass: более плотное преломление, каплевидные блики и глубокие тени */
+      --glass-surface: rgba(255, 255, 255, 0.58);
+      --glass-surface-high: rgba(255, 255, 255, 0.78);
+      --glass-edge: rgba(255, 255, 255, 0.92);
+      --glass-rim: rgba(14, 165, 233, 0.16);
+      --glass-refraction:
+        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.98),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.06),
+        inset 1px 0 2px rgba(255, 255, 255, 0.7),
+        inset -1px 0 2px rgba(255, 255, 255, 0.7);
+      --glass-elevation:
+        0 18px 38px rgba(11, 27, 56, 0.10),
+        0 4px 12px rgba(11, 27, 56, 0.05);
 
-      /* Акценты */
-      --accent: #0ea5e9;
-      --accent-emerald: #10b981;
-      --accent-dark: #0284c7;
-      --accent-soft: rgba(14, 165, 233, 0.13);
+      /* Живой Origin-акцент: бирюза, кобальт и мягкий лавандовый отсвет */
+      --origin-cyan: #06b6d4;
+      --origin-blue: #2563eb;
+      --origin-emerald: #10b981;
+      --origin-deep: #0369a1;
 
-      --radius-xl: 28px;
-      --radius-lg: 22px;
+      /* Пружинистые кривые Origin OS */
+      --spring-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --radius-xl: 30px;
+      --radius-lg: 24px;
       --radius-md: 18px;
       --radius-pill: 999px;
 
@@ -48,22 +55,62 @@
       min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text-primary);
-      background-color: #e9f1fb;
+      background-color: #e6effb;
       overflow-x: hidden;
     }
 
-    /* Современный многослойный фон под жидкое стекло */
+    /* Световые линзы и переливы в духе Origin OS 7 */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.62) 0%, transparent 46%),
-        radial-gradient(circle at 88% 16%, rgba(167, 243, 208, 0.65) 0%, transparent 48%),
-        radial-gradient(circle at 78% 82%, rgba(196, 181, 253, 0.52) 0%, transparent 50%),
-        radial-gradient(circle at 18% 86%, rgba(186, 230, 253, 0.58) 0%, transparent 48%),
-        linear-gradient(160deg, #f5f9ff 0%, #eaf3fc 48%, #e6f4f1 100%);
+        radial-gradient(ellipse 78% 55% at 14% 8%, rgba(103, 232, 249, 0.65) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 58% at 88% 14%, rgba(147, 197, 253, 0.62) 0%, transparent 64%),
+        radial-gradient(ellipse 80% 62% at 82% 86%, rgba(196, 181, 253, 0.56) 0%, transparent 65%),
+        radial-gradient(ellipse 74% 56% at 16% 88%, rgba(167, 243, 208, 0.58) 0%, transparent 64%),
+        linear-gradient(165deg, #f7fbff 0%, #e8f1fc 52%, #e5eefb 100%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(46px);
+      opacity: 0.72;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      top: -40px;
+      left: -50px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.52), rgba(59, 130, 246, 0.14));
+    }
+
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      top: 28%;
+      right: -70px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.44), rgba(56, 189, 248, 0.12));
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      bottom: -60px;
+      left: 14%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.42), rgba(14, 165, 233, 0.12));
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(14px, -18px, 0) scale(1.08); }
     }
 
     .app-shell {
@@ -72,7 +119,7 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 30px);
+      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 32px);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -83,124 +130,235 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      min-height: 44px;
+      min-height: 46px;
     }
 
-    /* Стеклянный бейдж бренда */
+    /* Стеклянный бейдж бренда с каплевидным бликом */
     .brand-pill {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 9px 16px;
+      gap: 10px;
+      padding: 10px 17px;
       border-radius: var(--radius-pill);
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-btn-shadow);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
       font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-weight: 800;
+      letter-spacing: -0.015em;
       color: var(--text-primary);
     }
 
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #0ea5e9);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+    .brand-pill::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 12%;
+      right: 12%;
+      height: 45%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+      pointer-events: none;
     }
 
-    /* Кнопка в стиле Liquid Glass */
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--origin-cyan), var(--origin-blue));
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Компактная стеклянная кнопка Origin OS 7 с бегущим бликом и пружиной */
     .glass-btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: 1px solid var(--glass-border);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 100%);
+      border: 1px solid var(--glass-edge);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 10px 16px;
+      padding: 10px 17px;
       font-size: 14px;
       font-weight: 700;
+      letter-spacing: -0.01em;
       font-family: inherit;
       cursor: pointer;
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      box-shadow: var(--glass-btn-shadow);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      box-shadow:
+        0 10px 22px rgba(11, 27, 56, 0.09),
+        0 2px 6px rgba(37, 99, 235, 0.06),
+        var(--glass-refraction);
+      transition:
+        transform 0.36s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        background 0.22s var(--spring-press);
     }
 
-    .glass-btn:active {
-      transform: scale(0.95);
-      background: var(--glass-btn-hover);
-      box-shadow: 0 4px 12px rgba(15, 35, 65, 0.08), inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -85%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.52s var(--spring-press);
+      pointer-events: none;
     }
 
-    /* Главная акцентная кнопка Liquid Glass */
+    .glass-btn:hover::before {
+      left: 125%;
+    }
+
+    .glass-btn:active,
+    .glass-btn.is-tapped {
+      transform: scale(0.92);
+      transition-duration: 0.11s;
+      transition-timing-function: var(--spring-press);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.78) 100%);
+      box-shadow:
+        0 4px 10px rgba(11, 27, 56, 0.08),
+        inset 0 2px 5px rgba(15, 23, 42, 0.09);
+    }
+
+    /* Главная стеклянная кнопка Origin OS 7 (преломляющий градиент + световой блик) */
     .glass-btn-primary {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.76);
       border-radius: var(--radius-lg);
       padding: 16px 20px;
       font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-weight: 800;
+      letter-spacing: -0.015em;
       font-family: inherit;
       color: #ffffff;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92) 0%, rgba(16, 185, 129, 0.92) 100%);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.92) 0%, rgba(37, 99, 235, 0.92) 56%, rgba(16, 185, 129, 0.88) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
       box-shadow:
-        0 12px 28px rgba(14, 165, 233, 0.28),
-        0 4px 10px rgba(16, 185, 129, 0.18),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-        inset 0 -1.5px 2px rgba(6, 78, 59, 0.22);
+        0 14px 30px rgba(37, 99, 235, 0.26),
+        0 4px 12px rgba(6, 182, 212, 0.22),
+        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.82),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.22);
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      transition:
+        transform 0.4s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        filter 0.22s var(--spring-press);
     }
 
-    .glass-btn-primary:active {
-      transform: scale(0.97);
-      filter: brightness(0.96);
+    .glass-btn-primary::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 6%;
+      right: 6%;
+      height: 46%;
+      border-radius: var(--radius-lg) var(--radius-lg) 999px 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.04));
+      pointer-events: none;
     }
 
+    .glass-btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -90%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.58s var(--spring-press);
+      pointer-events: none;
+    }
+
+    .glass-btn-primary:hover::after {
+      left: 130%;
+    }
+
+    .glass-btn-primary:active,
+    .glass-btn-primary.is-tapped {
+      transform: scale(0.955);
+      transition-duration: 0.11s;
+      transition-timing-function: var(--spring-press);
+      filter: saturate(1.12) brightness(0.97);
+      box-shadow:
+        0 6px 16px rgba(37, 99, 235, 0.22),
+        inset 0 2px 6px rgba(15, 23, 42, 0.26);
+    }
+
+    /* Вторичная стеклянная кнопка Origin OS 7 */
     .glass-btn-secondary {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
       padding: 15px 18px;
       font-size: 15px;
       font-weight: 700;
       font-family: inherit;
       color: var(--text-primary);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      box-shadow: var(--glass-btn-shadow);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      box-shadow:
+        0 10px 24px rgba(11, 27, 56, 0.08),
+        var(--glass-refraction);
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        transform 0.38s var(--spring-bounce),
+        box-shadow 0.22s var(--spring-press);
     }
 
-    .glass-btn-secondary:active {
-      transform: scale(0.97);
+    .glass-btn-secondary:active,
+    .glass-btn-secondary.is-tapped {
+      transform: scale(0.96);
+      transition-duration: 0.11s;
+      transition-timing-function: var(--spring-press);
+      box-shadow:
+        0 4px 10px rgba(11, 27, 56, 0.07),
+        inset 0 2px 5px rgba(15, 23, 42, 0.08);
     }
 
-    /* Стеклянные карточки */
+    /* Стеклянные панели Origin OS 7 */
     .card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
-      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(162deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+      border: 1px solid var(--glass-edge);
       border-radius: var(--radius-xl);
       padding: 18px;
-      box-shadow: var(--glass-shadow), var(--glass-highlight);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+      pointer-events: none;
     }
 
     .hero-card {
@@ -212,13 +370,13 @@
       display: inline-block;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--accent-dark);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      padding: 6px 13px;
+      color: var(--origin-deep);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.72) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+      padding: 6px 14px;
       border-radius: var(--radius-pill);
       margin-bottom: 12px;
     }
@@ -244,9 +402,11 @@
     }
 
     .time-box {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 6px 16px rgba(15, 35, 65, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      background: linear-gradient(175deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 8px 18px rgba(11, 27, 56, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
       border-radius: var(--radius-md);
       padding: 12px 4px;
     }
@@ -273,13 +433,15 @@
     }
 
     .metric-card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
-      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(162deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+      border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
       padding: 16px;
-      box-shadow: var(--glass-shadow), var(--glass-highlight);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
     }
 
     .metric-label {
@@ -332,12 +494,18 @@
 
     .quote-badge {
       font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-dark);
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      padding: 3px 9px;
+      font-weight: 800;
+      color: var(--origin-deep);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.72) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      padding: 4px 10px;
       border-radius: var(--radius-pill);
+      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
+    }
+
+    .quote-badge.pulse {
+      transform: scale(1.12);
+      background: rgba(219, 234, 254, 0.92);
     }
 
     .quote-text {
@@ -345,12 +513,12 @@
       font-size: 15px;
       line-height: 1.5;
       color: var(--text-primary);
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
     }
 
     .quote-text.switching {
-      opacity: 0.25;
-      transform: translateY(2px);
+      opacity: 0.2;
+      transform: translateY(4px) scale(0.99);
     }
 
     .actions-stack {
@@ -379,8 +547,8 @@
 
     .glass-input {
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--text-primary);
       border-radius: var(--radius-md);
       padding: 13px 14px;
@@ -388,21 +556,21 @@
       font-weight: 600;
       font-family: inherit;
       outline: none;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      box-shadow: inset 0 1.5px 3px rgba(11, 27, 56, 0.05), 0 4px 12px rgba(11, 27, 56, 0.03);
+      transition: border-color 0.18s var(--spring-press), box-shadow 0.22s var(--spring-press), background 0.18s var(--spring-press);
     }
 
     .glass-input:focus {
-      background: rgba(255, 255, 255, 0.94);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--origin-cyan);
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 8px 18px rgba(37, 99, 235, 0.08);
     }
 
     .status-toast {
       text-align: center;
       font-size: 13px;
       font-weight: 700;
-      color: var(--accent-dark);
+      color: var(--origin-deep);
       min-height: 20px;
     }
 
@@ -412,7 +580,11 @@
   </style>
 </head>
 <body>
-  <div class="ambient-bg"></div>
+  <div class="ambient-bg">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+  </div>
 
   <main class="app-shell">
     <header class="top-bar">
@@ -490,10 +662,11 @@
       </div>
     </section>
 
-    <!-- Экран настроек -->
+    <!-- Экран настроек / первичного старта -->
     <section id="settingsView" class="card hidden">
-      <h1 class="hero-title">Настройки счётчика</h1>
-      <p class="hero-subtitle">Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.</p>
+      <span id="onboardingBadge" class="hero-eyebrow hidden">Первый шаг</span>
+      <h1 id="settingsTitle" class="hero-title">Настройки счётчика</h1>
+      <p id="settingsSubtitle" class="hero-subtitle">Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.</p>
 
       <form id="settingsForm">
         <div class="form-group">
@@ -530,7 +703,8 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "nosmoke_settings_v2";
+    const STORAGE_KEY = "nosmoke_settings_v3";
+    const ONBOARDED_KEY = "nosmoke_onboarded_v1";
 
     const QUOTES = [
       "Каждый свободный час — это не лишение, а возвращённый ресурс для себя и своих дел.",
@@ -558,6 +732,32 @@
       } catch (e) {}
     }
 
+    function triggerHaptic(type = "light") {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (type === "success" && tg.HapticFeedback.notificationOccurred) {
+          tg.HapticFeedback.notificationOccurred("success");
+        } else if (tg.HapticFeedback.impactOccurred) {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    function bindGlassSpring(el, hapticType = "light") {
+      if (!el) return;
+      const press = () => {
+        el.classList.add("is-tapped");
+        triggerHaptic(hapticType);
+      };
+      const release = () => {
+        el.classList.remove("is-tapped");
+      };
+      el.addEventListener("pointerdown", press, { passive: true });
+      el.addEventListener("pointerup", release, { passive: true });
+      el.addEventListener("pointercancel", release, { passive: true });
+      el.addEventListener("pointerleave", release, { passive: true });
+    }
+
     function getDefaultDateTimeLocal() {
       const now = new Date();
       const offsetMs = now.getTimezoneOffset() * 60000;
@@ -574,11 +774,22 @@
       };
 
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nosmoke_settings_v1");
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("nosmoke_settings_v2") ||
+          localStorage.getItem("nosmoke_settings_v1");
         if (!raw) return defaults;
         return { ...defaults, ...JSON.parse(raw) };
       } catch (e) {
         return defaults;
+      }
+    }
+
+    function isFirstLaunch() {
+      try {
+        return !localStorage.getItem(ONBOARDED_KEY);
+      } catch (e) {
+        return false;
       }
     }
 
@@ -590,15 +801,26 @@
     const toggleViewBtn = document.getElementById("toggleViewBtn");
     const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
     const settingsForm = document.getElementById("settingsForm");
+    const saveSettingsBtn = settingsForm.querySelector('button[type="submit"]');
     const nextQuoteBtn = document.getElementById("nextQuoteBtn");
     const shareBtn = document.getElementById("shareBtn");
     const toastText = document.getElementById("toastText");
+
+    const onboardingBadge = document.getElementById("onboardingBadge");
+    const settingsTitle = document.getElementById("settingsTitle");
+    const settingsSubtitle = document.getElementById("settingsSubtitle");
 
     const quitDateInput = document.getElementById("quitDateInput");
     const cigsPerDayInput = document.getElementById("cigsPerDayInput");
     const packPriceInput = document.getElementById("packPriceInput");
     const cigsInPackInput = document.getElementById("cigsInPackInput");
     const minsPerCigInput = document.getElementById("minsPerCigInput");
+
+    bindGlassSpring(toggleViewBtn, "light");
+    bindGlassSpring(cancelSettingsBtn, "light");
+    bindGlassSpring(saveSettingsBtn, "success");
+    bindGlassSpring(nextQuoteBtn, "light");
+    bindGlassSpring(shareBtn, "medium");
 
     function fillSettingsForm() {
       quitDateInput.value = settings.quitAt;
@@ -608,7 +830,21 @@
       minsPerCigInput.value = settings.minsPerCig;
     }
 
-    function showView(viewName) {
+    function applyOnboardingUI(onboardingMode) {
+      onboardingBadge.classList.toggle("hidden", !onboardingMode);
+      toggleViewBtn.classList.toggle("hidden", onboardingMode);
+      cancelSettingsBtn.classList.toggle("hidden", onboardingMode);
+
+      if (onboardingMode) {
+        settingsTitle.textContent = "Давай настроим отсчёт";
+        settingsSubtitle.textContent = "Укажи дату и время отказа от сигарет, привычный расход и цену пачки — после этого запустится твой персональный счётчик.";
+      } else {
+        settingsTitle.textContent = "Настройки счётчика";
+        settingsSubtitle.textContent = "Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.";
+      }
+    }
+
+    function showView(viewName, onboardingMode = false) {
       const isSettings = viewName === "settings";
       settingsView.classList.toggle("hidden", !isSettings);
       dashboardView.classList.toggle("hidden", isSettings);
@@ -616,6 +852,7 @@
 
       if (isSettings) {
         fillSettingsForm();
+        applyOnboardingUI(onboardingMode);
       }
     }
 
@@ -627,6 +864,10 @@
       const idx = ((quoteIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
       if (counterEl) {
         counterEl.textContent = `${idx + 1} / ${QUOTES.length}`;
+        if (animate) {
+          counterEl.classList.add("pulse");
+          setTimeout(() => counterEl.classList.remove("pulse"), 240);
+        }
       }
 
       if (animate) {
@@ -634,7 +875,7 @@
         setTimeout(() => {
           quoteEl.textContent = QUOTES[idx];
           quoteEl.classList.remove("switching");
-        }, 120);
+        }, 130);
       } else {
         quoteEl.textContent = QUOTES[idx];
       }
@@ -707,19 +948,21 @@
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        localStorage.setItem(ONBOARDED_KEY, "1");
       } catch (err) {}
 
+      applyOnboardingUI(false);
       updateCounter();
-      showView("dashboard");
+      showView("dashboard", false);
       showToast("Настройки сохранены");
     });
 
     toggleViewBtn.addEventListener("click", () => {
       const isSettingsOpen = !settingsView.classList.contains("hidden");
-      showView(isSettingsOpen ? "dashboard" : "settings");
+      showView(isSettingsOpen ? "dashboard" : "settings", false);
     });
 
-    cancelSettingsBtn.addEventListener("click", () => showView("dashboard"));
+    cancelSettingsBtn.addEventListener("click", () => showView("dashboard", false));
 
     nextQuoteBtn.addEventListener("click", () => {
       quoteIndex = (quoteIndex + 1) % QUOTES.length;
@@ -735,6 +978,7 @@
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         try {
           await navigator.clipboard.writeText(text);
+          triggerHaptic("success");
           showToast("Прогресс скопирован в буфер обмена");
           return;
         } catch (err) {}
@@ -754,6 +998,12 @@
     renderQuote(false);
     updateCounter();
     setInterval(updateCounter, 1000);
+
+    if (isFirstLaunch()) {
+      showView("settings", true);
+    } else {
+      showView("dashboard", false);
+    }
   </script>
 </body>
 </html>
