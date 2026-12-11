@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NoSmoke — Счётчик свободы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --text-primary: #0b1422;
+      --text-secondary: #3f516b;
+      --text-muted: #667892;
+
+      /* Origin OS 7 Liquid Glass */
+      --glass-edge: rgba(255, 255, 255, 0.92);
+      --glass-refraction:
+        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.98),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.06),
+        inset 1px 0 2px rgba(255, 255, 255, 0.7),
+        inset -1px 0 2px rgba(255, 255, 255, 0.7);
+      --glass-elevation:
+        0 18px 38px rgba(11, 27, 56, 0.10),
+        0 4px 12px rgba(11, 27, 56, 0.05);
+
+      --origin-cyan: #06b6d4;
+      --origin-blue: #2563eb;
+      --origin-emerald: #10b981;
+      --origin-amber: #f59e0b;
+      --origin-violet: #8b5cf6;
+      --origin-deep: #0369a1;
+
+      --spring-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+      --radius-pill: 999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      background-color: #e6effb;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 78% 55% at 14% 8%, rgba(103, 232, 249, 0.65) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 58% at 88% 14%, rgba(147, 197, 253, 0.62) 0%, transparent 64%),
+        radial-gradient(ellipse 80% 62% at 82% 86%, rgba(196, 181, 253, 0.56) 0%, transparent 65%),
+        radial-gradient(ellipse 74% 56% at 16% 88%, rgba(167, 243, 208, 0.58) 0%, transparent 64%),
+        linear-gradient(165deg, #f7fbff 0%, #e8f1fc 52%, #e5eefb 100%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(46px);
+      opacity: 0.72;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      top: -40px;
+      left: -50px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.52), rgba(59, 130, 246, 0.14));
+    }
+
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      top: 28%;
+      right: -70px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.44), rgba(56, 189, 248, 0.12));
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      bottom: -60px;
+      left: 14%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.42), rgba(14, 165, 233, 0.12));
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(14px, -18px, 0) scale(1.08); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 46px;
+    }
+
+    .brand-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 17px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--origin-cyan), var(--origin-blue));
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .glass-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--glass-edge);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      box-shadow:
+        0 10px 22px rgba(11, 27, 56, 0.09),
+        0 2px 6px rgba(37, 99, 235, 0.06),
+        var(--glass-refraction);
+      transition:
+        transform 0.36s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        background 0.22s var(--spring-press);
+    }
+
+    .glass-btn:active,
+    .glass-btn.is-tapped {
+      transform: scale(0.92);
+      transition-duration: 0.11s;
+    }
+
+    .glass-btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.92) 0%, rgba(37, 99, 235, 0.92) 56%, rgba(16, 185, 129, 0.88) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      box-shadow:
+        0 14px 30px rgba(37, 99, 235, 0.26),
+        0 4px 12px rgba(6, 182, 212, 0.22),
+        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.82),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition:
+        transform 0.4s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        filter 0.22s var(--spring-press);
+    }
+
+    .glass-btn-primary:active,
+    .glass-btn-primary.is-tapped {
+      transform: scale(0.955);
+      transition-duration: 0.11s;
+    }
+
+    .glass-btn-secondary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      box-shadow:
+        0 10px 24px rgba(11, 27, 56, 0.08),
+        var(--glass-refraction);
+      cursor: pointer;
+      transition:
+        transform 0.38s var(--spring-bounce),
+        box-shadow 0.22s var(--spring-press);
+    }
+
+    .glass-btn-secondary:active,
+    .glass-btn-secondary.is-tapped {
+      transform: scale(0.96);
+      transition-duration: 0.11s;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(162deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+    }
+
+    /* Компактная стеклянная плашка мысли прямо сверху под шапкой */
+    .top-quote-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.16), transparent 60%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
+    }
+
+    .top-quote-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quote-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+    }
+
+    .quote-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--origin-deep);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
+    }
+
+    .quote-badge.pulse {
+      transform: scale(1.12);
+      background: rgba(219, 234, 254, 0.94);
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.44;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
+    }
+
+    .quote-text.switching {
+      opacity: 0.2;
+      transform: translateY(4px) scale(0.99);
+    }
+
+    /* Главная карточка с акцентом на ДНИ */
+    .hero-card {
+      text-align: center;
+      padding: 20px 16px 18px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.54) 100%);
+      border-color: rgba(167, 243, 208, 0.92);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #047857;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(209, 250, 229, 0.82) 100%);
+      border: 1px solid rgba(167, 243, 208, 0.95);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-box {
+      background: linear-gradient(175deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 8px 18px rgba(11, 27, 56, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-md);
+      padding: 12px 4px;
+    }
+
+    .time-box.days-highlight {
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.24) 0%, rgba(209, 250, 229, 0.78) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow:
+        0 10px 22px rgba(16, 185, 129, 0.20),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .time-box.days-highlight .time-val {
+      color: #065f46;
+      font-size: 25px;
+    }
+
+    .time-box.days-highlight .time-label {
+      color: #047857;
+      font-weight: 800;
+    }
+
+    .time-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .time-label {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(162deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+    }
+
+    .metric-card.tone-emerald {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.56) 100%);
+      border-color: rgba(110, 231, 183, 0.85);
+    }
+
+    .metric-card.tone-amber {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(254, 243, 199, 0.52) 100%);
+      border-color: rgba(252, 211, 77, 0.85);
+    }
+
+    .metric-card.tone-cyan {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(6, 182, 212, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(224, 242, 254, 0.56) 100%);
+      border-color: rgba(125, 211, 252, 0.85);
+    }
+
+    .metric-card.tone-violet {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.20), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(237, 233, 254, 0.54) 100%);
+      border-color: rgba(196, 181, 253, 0.85);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .metric-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 10px rgba(11, 27, 56, 0.06);
+    }
+
+    .metric-value {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .metric-card.tone-emerald .metric-value {
+      color: #065f46;
+    }
+
+    .metric-card.tone-amber .metric-value {
+      color: #92400e;
+    }
+
+    .metric-card.tone-cyan .metric-value {
+      color: #075985;
+    }
+
+    .metric-card.tone-violet .metric-value {
+      color: #5b21b6;
+    }
+
+    .metric-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-of-type {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .date-picker-box {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
+    .glass-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.80);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      box-shadow: inset 0 1.5px 3px rgba(11, 27, 56, 0.05), 0 4px 12px rgba(11, 27, 56, 0.03);
+      transition: border-color 0.18s var(--spring-press), box-shadow 0.22s var(--spring-press), background 0.18s var(--spring-press);
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: var(--origin-cyan);
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 8px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .preset-chip {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring-bounce), background 0.18s ease, color 0.18s ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.94);
+      background: rgba(224, 242, 254, 0.92);
+      color: var(--origin-deep);
+    }
+
+    .status-toast {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--origin-deep);
+      min-height: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+  </div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>NoSmoke</span>
+      </div>
+      <button id="toggleViewBtn" class="glass-btn" type="button">Настройки</button>
+    </header>
+
+    <!-- Главный экран счётчика -->
+    <section id="dashboardView" class="actions-stack">
+      <!-- Мысль дня вынесена наверх под шапку, чтобы сразу бросалась в глаза -->
+      <div class="card top-quote-card">
+        <div class="top-quote-head">
+          <div class="quote-title-wrap">
+            <span class="section-title">Мысль момента</span>
+            <span id="quoteCounter" class="quote-badge">1 / 15</span>
+          </div>
+          <button id="nextQuoteBtn" class="glass-btn" type="button">Новая мысль</button>
+        </div>
+        <p id="quoteText" class="quote-text"></p>
+      </div>
+
+      <div class="card hero-card">
+        <div class="hero-top-row">
+          <span class="hero-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Чистое дыхание
+          </span>
+        </div>
+        <h1 class="hero-title">Свобода от сигарет</h1>
+        <p id="startDateText" class="hero-subtitle">Отсчёт запущен</p>
+
+        <div class="timer-grid">
+          <div class="time-box days-highlight">
+            <div id="daysVal" class="time-val">0</div>
+            <div class="time-label">дней</div>
+          </div>
+          <div class="time-box">
+            <div id="hoursVal" class="time-val">00</div>
+            <div class="time-label">часов</div>
+          </div>
+          <div class="time-box">
+            <div id="minsVal" class="time-val">00</div>
+            <div class="time-label">минут</div>
+          </div>
+          <div class="time-box">
+            <div id="secsVal" class="time-val">00</div>
+            <div class="time-label">секунд</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card tone-emerald">
+          <div class="metric-head">
+            <span class="metric-label">Сэкономлено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="3"/>
+                <circle cx="12" cy="12" r="2.5"/>
+              </svg>
+            </span>
+          </div>
+          <div id="moneyVal" class="metric-value">0 ₽</div>
+          <div class="metric-sub">осталось в кармане</div>
+        </div>
+
+        <div class="metric-card tone-amber">
+          <div class="metric-head">
+            <span class="metric-label">Не выкурено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 16h12v4H2z"/>
+                <path d="M18 16h4v4h-4z"/>
+                <path d="M19 12c0-1.5 1.5-2 1.5-3.5S19 6 19 5"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="#dc2626"/>
+              </svg>
+            </span>
+          </div>
+          <div id="cigsVal" class="metric-value">0</div>
+          <div id="packsSub" class="metric-sub">0 пачек</div>
+        </div>
+
+        <div class="metric-card tone-cyan">
+          <div class="metric-head">
+            <span class="metric-label">Время на перекуры</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </span>
+          </div>
+          <div id="savedTimeVal" class="metric-value">0 мин</div>
+          <div class="metric-sub">возвращено себе</div>
+        </div>
+
+        <div class="metric-card tone-violet">
+          <div class="metric-head">
+            <span class="metric-label">Ритм до отказа</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 8-8"/>
+                <polyline points="17 7 21 7 21 11"/>
+              </svg>
+            </span>
+          </div>
+          <div id="paceVal" class="metric-value">20 / дн</div>
+          <div id="pricePaceSub" class="metric-sub">180 ₽ за пачку</div>
+        </div>
+      </div>
+
+      <div class="actions-stack">
+        <button id="shareBtn" class="glass-btn-primary" type="button">Поделиться прогрессом</button>
+        <div id="toastText" class="status-toast"></div>
+      </div>
+    </section>
+
+    <!-- Экран настроек / первичного старта -->
+    <section id="settingsView" class="card hidden">
+      <span id="onboardingBadge" class="hero-eyebrow hidden">Первый шаг</span>
+      <h1 id="settingsTitle" class="hero-title">Настройки счётчика</h1>
+      <p id="settingsSubtitle" class="hero-subtitle">Укажи дату отказа, привычный ритм и цену пачки — расчёт обновится сразу и сохранится на устройстве.</p>
+
+      <form id="settingsForm">
+        <div class="form-group">
+          <label class="form-label">Когда бросил курить (дата и время)</label>
+          <div class="date-picker-box">
+            <input id="quitDateOnlyInput" class="glass-input" type="date" required aria-label="Дата отказа" />
+            <input id="quitTimeOnlyInput" class="glass-input" type="time" required aria-label="Время отказа" />
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="preset-chip" data-preset="now">Только что</button>
+            <button type="button" class="preset-chip" data-preset="yesterday">Вчера</button>
+            <button type="button" class="preset-chip" data-preset="week">7 дней назад</button>
+            <button type="button" class="preset-chip" data-preset="month">30 дней назад</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cigsPerDayInput">Сколько сигарет в день выкуривал</label>
+          <input id="cigsPerDayInput" class="glass-input" type="number" min="1" max="200" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="packPriceInput">Цена одной пачки (₽)</label>
+          <input id="packPriceInput" class="glass-input" type="number" min="1" max="50000" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cigsInPackInput">Сигарет в пачке</label>
+          <input id="cigsInPackInput" class="glass-input" type="number" min="1" max="100" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="minsPerCigInput">Минут на одну сигарету (в среднем)</label>
+          <input id="minsPerCigInput" class="glass-input" type="number" min="1" max="60" step="1" required />
+        </div>
+
+        <div class="actions-stack">
+          <button class="glass-btn-primary" type="submit">Сохранить и запустить</button>
+          <button id="cancelSettingsBtn" class="glass-btn-secondary" type="button">Назад к счётчику</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "nosmoke_settings_v3";
+    const ONBOARDED_KEY = "nosmoke_onboarded_v1";
+
+    const QUOTES = [
+      "Каждый свободный час — это не лишение, а возвращённый ресурс для себя и своих дел.",
+      "Тяга к сигарете — это короткая волна. Она накатывает и проходит, если не подкармливать её.",
+      "Дышать полной грудью без дыма и запаха — базовый комфорт, к которому быстро привыкаешь в плюс.",
+      "Деньги, которые раньше уходили в дым, теперь работают на реальные покупки, поездки и спокойствие.",
+      "Не нужно доказывать себе силу воли каждую минуту — достаточно просто не делать первую затяжку сегодня.",
+      "Организм начинает перестраиваться с первых часов — каждый тик таймера уже в твою пользу.",
+      "Перекур редко решал проблему — чаще он просто ставил дело на паузу и забирал время.",
+      "Спокойная голова без никотиновых качелей стоит намного дороже любой пачки.",
+      "Свобода от дыма чувствуется сильнее всего по утрам: просыпаешься легче и без лишней тяжести.",
+      "Небольшой шаг каждый день даёт крупный результат через неделю, месяц и полгода.",
+      "Когда не нужно следить за запасом сигарет и зажигалкой, исчезает лишняя мелкая суета.",
+      "Сэкономленные рубли легко превратить во что-то осязаемое — от вкусного ужина до новой вещи.",
+      "Если накрыло желание — выпей воды, смени обстановку или отвлекись на пару минут, волна спадёт.",
+      "Ты не теряешь часть себя без сигарет — ты возвращаешь себе контроль над привычкой.",
+      "Каждый чистый день закрепляет новую норму: не курить становится проще и естественнее."
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      try {
+        tg.expand();
+      } catch (e) {}
+    }
+
+    function triggerHaptic(type = "light") {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (type === "success" && tg.HapticFeedback.notificationOccurred) {
+          tg.HapticFeedback.notificationOccurred("success");
+        } else if (tg.HapticFeedback.impactOccurred) {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    function bindGlassSpring(el, hapticType = "light") {
+      if (!el) return;
+      const press = () => {
+        el.classList.add("is-tapped");
+        triggerHaptic(hapticType);
+      };
+      const release = () => {
+        el.classList.remove("is-tapped");
+      };
+      el.addEventListener("pointerdown", press, { passive: true });
+      el.addEventListener("pointerup", release, { passive: true });
+      el.addEventListener("pointercancel", release, { passive: true });
+      el.addEventListener("pointerleave", release, { passive: true });
+    }
+
+    function toLocalDateTimeParts(dateObj = new Date()) {
+      const offsetMs = dateObj.getTimezoneOffset() * 60000;
+      const localIso = new Date(dateObj.getTime() - offsetMs).toISOString();
+      return {
+        date: localIso.slice(0, 10),
+        time: localIso.slice(11, 16),
+        combined: localIso.slice(0, 16)
+      };
+    }
+
+    function loadSettings() {
+      const nowParts = toLocalDateTimeParts(new Date());
+      const defaults = {
+        quitAt: nowParts.combined,
+        cigsPerDay: 20,
+        packPrice: 180,
+        cigsInPack: 20,
+        minsPerCig: 5
+      };
+
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("nosmoke_settings_v2") ||
+          localStorage.getItem("nosmoke_settings_v1");
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function isFirstLaunch() {
+      try {
+        return !localStorage.getItem(ONBOARDED_KEY);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let settings = loadSettings();
+    let quoteIndex = Math.floor(Math.random() * QUOTES.length);
+
+    const dashboardView = document.getElementById("dashboardView");
+    const settingsView = document.getElementById("settingsView");
+    const toggleViewBtn = document.getElementById("toggleViewBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const settingsForm = document.getElementById("settingsForm");
+    const saveSettingsBtn = settingsForm.querySelector('button[type="submit"]');
+    const nextQuoteBtn = document.getElementById("nextQuoteBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const toastText = document.getElementById("toastText");
+
+    const onboardingBadge = document.getElementById("onboardingBadge");
+    const settingsTitle = document.getElementById("settingsTitle");
+    const settingsSubtitle = document.getElementById("settingsSubtitle");
+
+    const quitDateOnlyInput = document.getElementById("quitDateOnlyInput");
+    const quitTimeOnlyInput = document.getElementById("quitTimeOnlyInput");
+    const cigsPerDayInput = document.getElementById("cigsPerDayInput");
+    const packPriceInput = document.getElementById("packPriceInput");
+    const cigsInPackInput = document.getElementById("cigsInPackInput");
+    const minsPerCigInput = document.getElementById("minsPerCigInput");
+
+    bindGlassSpring(toggleViewBtn, "light");
+    bindGlassSpring(cancelSettingsBtn, "light");
+    bindGlassSpring(saveSettingsBtn, "success");
+    bindGlassSpring(nextQuoteBtn, "light");
+    bindGlassSpring(shareBtn, "medium");
+
+    function setDateTimeInputsFromString(dtStr) {
+      const parsed = new Date(dtStr);
+      const parts = toLocalDateTimeParts(Number.isFinite(parsed.getTime()) ? parsed : new Date());
+      quitDateOnlyInput.value = parts.date;
+      quitTimeOnlyInput.value = parts.time;
+    }
+
+    function getCombinedDateTimeFromInputs() {
+      const d = quitDateOnlyInput.value;
+      const t = quitTimeOnlyInput.value || "00:00";
+      if (!d) return toLocalDateTimeParts(new Date()).combined;
+      return `${d}T${t}`;
+    }
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        triggerHaptic("light");
+        const mode = chip.getAttribute("data-preset");
+        const target = new Date();
+        if (mode === "yesterday") target.setDate(target.getDate() - 1);
+        if (mode === "week") target.setDate(target.getDate() - 7);
+        if (mode === "month") target.setDate(target.getDate() - 30);
+        const parts = toLocalDateTimeParts(target);
+        quitDateOnlyInput.value = parts.date;
+        quitTimeOnlyInput.value = parts.time;
+      });
+    });
+
+    function fillSettingsForm() {
+      setDateTimeInputsFromString(settings.quitAt);
+      cigsPerDayInput.value = settings.cigsPerDay;
+      packPriceInput.value = settings.packPrice;
+      cigsInPackInput.value = settings.cigsInPack;
+      minsPerCigInput.value = settings.minsPerCig;
+    }
+
+    function applyOnboardingUI(onboardingMode) {
+      onboardingBadge.classList.toggle("hidden", !onboardingMode);
+      toggleViewBtn.classList.toggle("hidden", onboardingMode);
+      cancelSettingsBtn.classList.toggle("hidden", onboardingMode);
+
+      if (onboardingMode) {
+        settingsTitle.textContent = "Давай настроим отсчёт";
+        settingsSubtitle.textContent = "Укажи дату отказа, привычный ритм и цену пачки — после этого запустится твой персональный счётчик.";
+      } else {
+        settingsTitle.textContent = "Настройки счётчика";
+        settingsSubtitle.textContent = "Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.";
+      }
+    }
+
+    function showView(viewName, onboardingMode = false) {
+      const isSettings = viewName === "settings";
+      settingsView.classList.toggle("hidden", !isSettings);
+      dashboardView.classList.toggle("hidden", isSettings);
+      toggleViewBtn.textContent = isSettings ? "Счётчик" : "Настройки";
+
+      if (isSettings) {
+        fillSettingsForm();
+        applyOnboardingUI(onboardingMode);
+      }
+    }
+
+    function renderQuote(animate = false) {
+      const quoteEl = document.getElementById("quoteText");
+      const counterEl = document.getElementById("quoteCounter");
+      if (!quoteEl) return;
+
+      const idx = ((quoteIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+      if (counterEl) {
+        counterEl.textContent = `${idx + 1} / ${QUOTES.length}`;
+        if (animate) {
+          counterEl.classList.add("pulse");
+          setTimeout(() => counterEl.classList.remove("pulse"), 240);
+        }
+      }
+
+      if (animate) {
+        quoteEl.classList.add("switching");
+        setTimeout(() => {
+          quoteEl.textContent = QUOTES[idx];
+          quoteEl.classList.remove("switching");
+        }, 130);
+      } else {
+        quoteEl.textContent = QUOTES[idx];
+      }
+    }
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastText.textContent = "";
+      }, 2600);
+    }
+
+    function updateCounter() {
+      const startMs = new Date(settings.quitAt).getTime();
+      const nowMs = Date.now();
+      const diffSec = Number.isFinite(startMs) ? Math.max(0, Math.floor((nowMs - startMs) / 1000)) : 0;
+
+      const days = Math.floor(diffSec / 86400);
+      const hours = Math.floor((diffSec % 86400) / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+
+      document.getElementById("daysVal").textContent = String(days);
+      document.getElementById("hoursVal").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minsVal").textContent = String(mins).padStart(2, "0");
+      document.getElementById("secsVal").textContent = String(secs).padStart(2, "0");
+
+      const elapsedDays = diffSec / 86400;
+      const cigsAvoided = elapsedDays * settings.cigsPerDay;
+      const packsAvoided = cigsAvoided / Math.max(1, settings.cigsInPack);
+      const moneySaved = packsAvoided * settings.packPrice;
+      const savedMinutes = cigsAvoided * settings.minsPerCig;
+
+      document.getElementById("moneyVal").textContent = `${Math.floor(moneySaved).toLocaleString("ru-RU")} ₽`;
+      document.getElementById("cigsVal").textContent = Math.floor(cigsAvoided).toLocaleString("ru-RU");
+      document.getElementById("packsSub").textContent = `${packsAvoided.toFixed(1)} пачек`;
+
+      if (savedMinutes < 60) {
+        document.getElementById("savedTimeVal").textContent = `${Math.floor(savedMinutes)} мин`;
+      } else {
+        document.getElementById("savedTimeVal").textContent = `${(savedMinutes / 60).toFixed(1)} ч`;
+      }
+
+      document.getElementById("paceVal").textContent = `${settings.cigsPerDay} / дн`;
+      document.getElementById("pricePaceSub").textContent = `${settings.packPrice} ₽ за пачку`;
+
+      if (Number.isFinite(startMs)) {
+        const dt = new Date(startMs);
+        const formatted = dt.toLocaleString("ru-RU", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        document.getElementById("startDateText").textContent = `Без сигарет с ${formatted}`;
+      }
+    }
+
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      settings = {
+        quitAt: getCombinedDateTimeFromInputs(),
+        cigsPerDay: Math.max(1, Number(cigsPerDayInput.value) || 20),
+        packPrice: Math.max(1, Number(packPriceInput.value) || 180),
+        cigsInPack: Math.max(1, Number(cigsInPackInput.value) || 20),
+        minsPerCig: Math.max(1, Number(minsPerCigInput.value) || 5)
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        localStorage.setItem(ONBOARDED_KEY, "1");
+      } catch (err) {}
+
+      applyOnboardingUI(false);
+      updateCounter();
+      showView("dashboard", false);
+      showToast("Настройки сохранены");
+    });
+
+    toggleViewBtn.addEventListener("click", () => {
+      const isSettingsOpen = !settingsView.classList.contains("hidden");
+      showView(isSettingsOpen ? "dashboard" : "settings", false);
+    });
+
+    cancelSettingsBtn.addEventListener("click", () => showView("dashboard", false));
+
+    nextQuoteBtn.addEventListener("click", () => {
+      quoteIndex = (quoteIndex + 1) % QUOTES.length;
+      renderQuote(true);
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const daysText = document.getElementById("daysVal").textContent;
+      const moneyText = document.getElementById("moneyVal").textContent;
+      const cigsText = document.getElementById("cigsVal").textContent;
+      const text = `Я уже ${daysText} дн. без сигарет: не выкурено ${cigsText} шт., сэкономлено ${moneyText}.`;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          triggerHaptic("success");
+          showToast("Прогресс скопирован в буфер обмена");
+          return;
+        } catch (err) {}
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "NoSmoke", text });
+          return;
+        } catch (err) {}
+      }
+
+      showToast(text);
+    });
+
+    fillSettingsForm();
+    renderQuote(false);
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    if (isFirstLaunch()) {
+      showView("settings", true);
+    } else {
+      showView("dashboard", false);
+    }
+  </script>
+</body>
+</html>
