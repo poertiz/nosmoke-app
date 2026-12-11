@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NoSmoke — Счётчик свободы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #121517);
+      --text: var(--tg-theme-text-color, #f3f6f8);
+      --hint: var(--tg-theme-hint-color, #9aa5b1);
+      --card: var(--tg-theme-secondary-bg-color, #1b2024);
+      --accent: var(--tg-theme-button-color, #2ecc71);
+      --accent-text: var(--tg-theme-button-text-color, #0b1910);
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 36px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--hint);
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 6px;
+    }
+
+    .money-big {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .timer-row {
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .quote-text {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Главный экран -->
+    <div id="dashboard">
+      <div class="header">
+        <div>
+          <div class="title">NoSmoke</div>
+          <div class="subtitle" id="statusLine">Счётчик свободного времени и бюджета</div>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn">Настройки</button>
+      </div>
+
+      <div class="card">
+        <div class="hero-label">Сэкономлено денег</div>
+        <div class="money-big" id="moneySaved">0 ₽</div>
+        <div class="timer-row" id="timeClean">0 д 00 ч 00 м 00 с</div>
+      </div>
+
+      <div class="grid">
+        <div class="stat-box">
+          <div class="stat-num" id="cigsAvoided">0</div>
+          <div class="stat-sub" id="packsAvoided">0 пачек не выкурено</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="lifeSaved">0 ч</div>
+          <div class="stat-sub">сэкономлено времени</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hero-label">Позитив и восстановление</div>
+        <div class="quote-text" id="quoteBox"></div>
+        <button class="icon-btn" id="nextQuoteBtn">Следующая цитата</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" id="shareBtn">Поделиться результатом</button>
+      </div>
+    </div>
+
+    <!-- Экран настроек -->
+    <div id="settingsScreen" class="hidden">
+      <div class="header">
+        <div>
+          <div class="title">Настройки счётчика</div>
+          <div class="subtitle">Подойдёт и для старта, и для тех, кто бросил давно</div>
+        </div>
+        <button class="icon-btn" id="backBtn">Назад</button>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="quitDate">Когда бросил курить (дата и время)</label>
+          <input type="datetime-local" id="quitDate" />
+        </div>
+
+        <div class="field">
+          <label for="cigsPerDay">Сколько сигарет в день выкуривал</label>
+          <input type="number" id="cigsPerDay" min="1" max="120" value="20" />
+        </div>
+
+        <div class="field">
+          <label for="packPrice">Цена одной пачки (₽)</label>
+          <input type="number" id="packPrice" min="1" step="1" value="180" />
+        </div>
+
+        <div class="field">
+          <label for="cigsInPack">Сигарет в пачке</label>
+          <input type="number" id="cigsInPack" min="1" max="100" value="20" />
+        </div>
+
+        <div class="field">
+          <label for="minsPerCig">Минут на одну сигарету (в среднем)</label>
+          <input type="number" id="minsPerCig" min="1" max="60" value="5" />
+        </div>
+
+        <button class="btn-primary" id="saveBtn">Сохранить и запустить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const QUOTES = [
+      "Каждый день без дыма — это плюс к выносливости, вкусу еды и свежему дыханию.",
+      "Через 72 часа бронхам становится заметно легче работать — дышится свободнее.",
+      "Деньги, которые раньше уходили в пепельницу, теперь остаются у тебя в кармане.",
+      "Ты не «терпишь» — ты возвращаешь себе контроль над своим временем и привычками.",
+      "Даже если бросил пару лет назад, приятно видеть живую цифру того, что сохранил для себя.",
+      "Свобода от зависимости начинается с простого решения и держится на маленьких победах каждый день."
+    ];
+
+    const STORAGE_KEY = "nosmoke_settings_v1";
+    let quoteIndex = Math.floor(Math.random() * QUOTES.length);
+
+    function defaultQuitDateValue() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      return now.toISOString().slice(0, 16);
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSettingsToStorage(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function showDashboard() {
+      document.getElementById("settingsScreen").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+    }
+
+    function showSettings() {
+      const current = loadSettings();
+      document.getElementById("quitDate").value = current?.quitDate || defaultQuitDateValue();
+      document.getElementById("cigsPerDay").value = current?.cigsPerDay ?? 20;
+      document.getElementById("packPrice").value = current?.packPrice ?? 180;
+      document.getElementById("cigsInPack").value = current?.cigsInPack ?? 20;
+      document.getElementById("minsPerCig").value = current?.minsPerCig ?? 5;
+
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("settingsScreen").classList.remove("hidden");
+    }
+
+    function renderQuote() {
+      document.getElementById("quoteBox").textContent = QUOTES[quoteIndex % QUOTES.length];
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${days} д ${pad(hours)} ч ${pad(mins)} м ${pad(secs)} с`;
+    }
+
+    function updateStats() {
+      const settings = loadSettings();
+      if (!settings || !settings.quitDate) return;
+
+      const startMs = new Date(settings.quitDate).getTime();
+      if (Number.isNaN(startMs)) return;
+
+      const diffMs = Math.max(0, Date.now() - startMs);
+      const daysFloat = diffMs / (1000 * 60 * 60 * 24);
+
+      const cigsAvoided = daysFloat * settings.cigsPerDay;
+      const packsAvoided = cigsAvoided / settings.cigsInPack;
+      const moneySaved = packsAvoided * settings.packPrice;
+      const minsSaved = cigsAvoided * settings.minsPerCig;
+      const hoursSaved = minsSaved / 60;
+
+      document.getElementById("timeClean").textContent = formatDuration(diffMs);
+      document.getElementById("moneySaved").textContent = `${moneySaved.toFixed(2)} ₽`;
+      document.getElementById("cigsAvoided").textContent = Math.floor(cigsAvoided).toLocaleString("ru-RU");
+      document.getElementById("packsAvoided").textContent = `${packsAvoided.toFixed(1)} пачек не выкурено`;
+
+      if (hoursSaved >= 24) {
+        document.getElementById("lifeSaved").textContent = `${(hoursSaved / 24).toFixed(1)} д`;
+      } else {
+        document.getElementById("lifeSaved").textContent = `${hoursSaved.toFixed(1)} ч`;
+      }
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const quitDate = document.getElementById("quitDate").value;
+      const cigsPerDay = Math.max(1, Number(document.getElementById("cigsPerDay").value) || 20);
+      const packPrice = Math.max(1, Number(document.getElementById("packPrice").value) || 180);
+      const cigsInPack = Math.max(1, Number(document.getElementById("cigsInPack").value) || 20);
+      const minsPerCig = Math.max(1, Number(document.getElementById("minsPerCig").value) || 5);
+
+      if (!quitDate) return;
+
+      saveSettingsToStorage({ quitDate, cigsPerDay, packPrice, cigsInPack, minsPerCig });
+      updateStats();
+      showDashboard();
+    });
+
+    document.getElementById("openSettingsBtn").addEventListener("click", showSettings);
+    document.getElementById("backBtn").addEventListener("click", showDashboard);
+
+    document.getElementById("nextQuoteBtn").addEventListener("click", () => {
+      quoteIndex += 1;
+      renderQuote();
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const money = document.getElementById("moneySaved").textContent;
+      const time = document.getElementById("timeClean").textContent;
+      const cigs = document.getElementById("cigsAvoided").textContent;
+      const text = `Я уже ${time} без сигарет! Не выкурено: ${cigs} шт., сэкономлено: ${money}.`;
+
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent("https://t.me/NoSmokeapp")}&text=${encodeURIComponent(text)}`);
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+        alert("Текст результата скопирован!");
+      }
+    });
+
+    renderQuote();
+    const existing = loadSettings();
+    if (!existing) {
+      showSettings();
+    } else {
+      showDashboard();
+      updateStats();
+    }
+
+    setInterval(updateStats, 1000);
+  </script>
+</body>
+</html>
+
+
