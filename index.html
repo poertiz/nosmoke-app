@@ -1775,9 +1775,9 @@
 
     syncFromCloudStorage();
     trackAppOpen();
+    
     // Поддержка через Telegram Stars (XTR)
-    // Заполни INVOICE_ENDPOINT_URL (например, своего бота/сервера, возвращающего { "invoiceLink": "https://t.me/$..." })
-    // или задай прямые invoice-ссылки в STARS_INVOICE_LINKS по количеству звёзд.
+    // Укажи ссылки на инвойсы в STARS_INVOICE_LINKS или адрес эндпоинта в INVOICE_ENDPOINT_URL.
     const INVOICE_ENDPOINT_URL = "";
     const STARS_INVOICE_LINKS = {
       15: "",
@@ -1785,15 +1785,6 @@
       150: ""
     };
     const STARS_TOTAL_KEY = "nosmoke_stars_gifted_v1";
-
-    const openStarsModalBtn = document.getElementById("openStarsModalBtn");
-    const closeStarsModalBtn = document.getElementById("closeStarsModalBtn");
-    const starsModal = document.getElementById("starsModal");
-    const starsModalStatus = document.getElementById("starsModalStatus");
-    const starsSupporterSub = document.getElementById("starsSupporterSub");
-
-    bindGlassSpring(openStarsModalBtn, "medium");
-    bindGlassSpring(closeStarsModalBtn, "light");
 
     function getTotalGiftedStars() {
       try {
@@ -1812,16 +1803,29 @@
     }
 
     function refreshStarsBadge() {
+      const starsSupporterSub = document.getElementById("starsSupporterSub");
       const total = getTotalGiftedStars();
       if (starsSupporterSub && total > 0) {
-        starsSupporterSub.textContent = `Спасибо! Уже подарено: ⭐ ${total}`;
+        starsSupporterSub.textContent = `Спасибо! Подарено звёзд: ${total} ⭐`;
       }
     }
 
-    function setStarsModalOpen(isOpen) {
-      if (!starsModal) return;
-      starsModal.classList.toggle("hidden", !isOpen);
-      if (starsModalStatus) starsModalStatus.textContent = "";
+    function openStarsModal() {
+      const modal = document.getElementById("starsModal");
+      const statusEl = document.getElementById("starsModalStatus");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.style.display = "flex";
+      if (statusEl) statusEl.textContent = "";
+      triggerHaptic("medium");
+    }
+
+    function closeStarsModal() {
+      const modal = document.getElementById("starsModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+      triggerHaptic("light");
     }
 
     async function resolveInvoiceLink(starsAmount) {
@@ -1847,14 +1851,15 @@
     }
 
     async function handleGiftStars(starsAmount) {
+      const statusEl = document.getElementById("starsModalStatus");
       triggerHaptic("medium");
-      if (starsModalStatus) starsModalStatus.textContent = "Готовим счёт в звёздах...";
+      if (statusEl) statusEl.textContent = "Готовим счёт в звёздах...";
 
       try {
         const invoiceLink = await resolveInvoiceLink(starsAmount);
         if (!invoiceLink) {
-          if (starsModalStatus) {
-            starsModalStatus.textContent =
+          if (statusEl) {
+            statusEl.textContent =
               "Подключи бота (createInvoiceLink с XTR) и вставь ссылку в STARS_INVOICE_LINKS или INVOICE_ENDPOINT_URL.";
           }
           return;
@@ -1865,48 +1870,84 @@
             if (status === "paid") {
               addGiftedStars(starsAmount);
               triggerHaptic("success");
-              setStarsModalOpen(false);
-              showToast(`Спасибо за ⭐ ${starsAmount}! Звёзды отправлены`);
+              closeStarsModal();
+              showToast(`Спасибо за поддержку! Отправлено ${starsAmount} ⭐`);
             } else if (status === "cancelled") {
-              if (starsModalStatus) starsModalStatus.textContent = "Оплата отменена.";
-            } else if (starsModalStatus) {
-              starsModalStatus.textContent = "Статус оплаты: " + status;
+              if (statusEl) statusEl.textContent = "Оплата отменена.";
+            } else if (statusEl) {
+              statusEl.textContent = "Статус оплаты: " + status;
             }
           });
-        } else if (starsModalStatus) {
-          starsModalStatus.textContent = "Открой приложение внутри Telegram, чтобы оплатить звёздами.";
+        } else if (statusEl) {
+          statusEl.textContent = "Открой приложение внутри Telegram, чтобы оплатить звёздами.";
         }
       } catch (err) {
-        if (starsModalStatus) {
-          starsModalStatus.textContent = "Не удалось открыть счёт. Проверь ссылку бота/сервера.";
+        if (statusEl) {
+          statusEl.textContent = "Не удалось открыть счёт. Проверь ссылку бота/сервера.";
         }
       }
     }
 
-    if (openStarsModalBtn) {
-      openStarsModalBtn.addEventListener("click", () => setStarsModalOpen(true));
-    }
-    if (closeStarsModalBtn) {
-      closeStarsModalBtn.addEventListener("click", () => setStarsModalOpen(false));
-    }
-    if (starsModal) {
-      starsModal.addEventListener("click", (e) => {
-        if (e.target === starsModal) setStarsModalOpen(false);
-      });
-    }
-    document.querySelectorAll(".star-tier-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const amount = Number(btn.getAttribute("data-stars") || "15");
-        handleGiftStars(amount);
-      });
-    });
+    function bindStarsEvents() {
+      const openBtn = document.getElementById("openStarsModalBtn");
+      const closeBtn = document.getElementById("closeStarsModalBtn");
+      const modal = document.getElementById("starsModal");
 
-    refreshStarsBadge();
+      if (openBtn && !openBtn.dataset.starsBound) {
+        openBtn.dataset.starsBound = "1";
+        bindGlassSpring(openBtn, "medium");
+        openBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openStarsModal();
+        });
+      }
+
+      if (closeBtn && !closeBtn.dataset.starsBound) {
+        closeBtn.dataset.starsBound = "1";
+        bindGlassSpring(closeBtn, "light");
+        closeBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeStarsModal();
+        });
+      }
+
+      if (modal && !modal.dataset.starsBound) {
+        modal.dataset.starsBound = "1";
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeStarsModal();
+        });
+      }
+
+      document.querySelectorAll(".star-tier-btn").forEach((btn) => {
+        if (!btn.dataset.starsBound) {
+          btn.dataset.starsBound = "1";
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const amount = Number(btn.getAttribute("data-stars") || "15");
+            handleGiftStars(amount);
+          });
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        bindStarsEvents();
+        refreshStarsBadge();
+      });
+    } else {
+      bindStarsEvents();
+      refreshStarsBadge();
+    }
 
     startAutoQuotes();
-  </script>
+</script>
+
   <!-- Модальное окно выбора количества звёзд -->
-  <div id="starsModal" class="stars-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
+  <div id="starsModal" class="stars-modal-backdrop hidden" style="display:none;z-index:9999;" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
     <div class="stars-modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <h2 id="starsModalTitle" style="margin:0;font-size:17px;font-weight:800;">Поддержать проект</h2>
@@ -1932,5 +1973,4 @@
       <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#047857;min-height:16px;text-align:center;"></div>
     </div>
   </div>
-
 </body>
