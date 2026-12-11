@@ -11,11 +11,8 @@
       --text-secondary: #3f516b;
       --text-muted: #667892;
 
-      /* Origin OS 7 Liquid Glass: более плотное преломление, каплевидные блики и глубокие тени */
-      --glass-surface: rgba(255, 255, 255, 0.58);
-      --glass-surface-high: rgba(255, 255, 255, 0.78);
+      /* Origin OS 7 Liquid Glass */
       --glass-edge: rgba(255, 255, 255, 0.92);
-      --glass-rim: rgba(14, 165, 233, 0.16);
       --glass-refraction:
         inset 0 1.5px 1.2px rgba(255, 255, 255, 0.98),
         inset 0 -2px 4px rgba(15, 23, 42, 0.06),
@@ -25,19 +22,20 @@
         0 18px 38px rgba(11, 27, 56, 0.10),
         0 4px 12px rgba(11, 27, 56, 0.05);
 
-      /* Живой Origin-акцент: бирюза, кобальт и мягкий лавандовый отсвет */
       --origin-cyan: #06b6d4;
       --origin-blue: #2563eb;
       --origin-emerald: #10b981;
+      --origin-amber: #f59e0b;
+      --origin-violet: #8b5cf6;
       --origin-deep: #0369a1;
 
-      /* Пружинистые кривые Origin OS */
       --spring-press: cubic-bezier(0.2, 0.9, 0.3, 1);
       --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
       --radius-xl: 30px;
       --radius-lg: 24px;
       --radius-md: 18px;
+      --radius-sm: 14px;
       --radius-pill: 999px;
 
       --safe-top: env(safe-area-inset-top, 0px);
@@ -59,7 +57,6 @@
       overflow-x: hidden;
     }
 
-    /* Световые линзы и переливы в духе Origin OS 7 */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -133,7 +130,6 @@
       min-height: 46px;
     }
 
-    /* Стеклянный бейдж бренда с каплевидным бликом */
     .brand-pill {
       position: relative;
       overflow: hidden;
@@ -153,18 +149,6 @@
       color: var(--text-primary);
     }
 
-    .brand-pill::before {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 12%;
-      right: 12%;
-      height: 45%;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
-      pointer-events: none;
-    }
-
     .brand-dot {
       width: 10px;
       height: 10px;
@@ -173,7 +157,6 @@
       box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
     }
 
-    /* Компактная стеклянная кнопка Origin OS 7 с бегущим бликом и пружиной */
     .glass-btn {
       position: relative;
       overflow: hidden;
@@ -185,8 +168,8 @@
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 10px 17px;
-      font-size: 14px;
+      padding: 9px 15px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: -0.01em;
       font-family: inherit;
@@ -203,35 +186,12 @@
         background 0.22s var(--spring-press);
     }
 
-    .glass-btn::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -85%;
-      width: 65%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-      transform: skewX(-24deg);
-      transition: left 0.52s var(--spring-press);
-      pointer-events: none;
-    }
-
-    .glass-btn:hover::before {
-      left: 125%;
-    }
-
     .glass-btn:active,
     .glass-btn.is-tapped {
       transform: scale(0.92);
       transition-duration: 0.11s;
-      transition-timing-function: var(--spring-press);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.78) 100%);
-      box-shadow:
-        0 4px 10px rgba(11, 27, 56, 0.08),
-        inset 0 2px 5px rgba(15, 23, 42, 0.09);
     }
 
-    /* Главная стеклянная кнопка Origin OS 7 (преломляющий градиент + световой блик) */
     .glass-btn-primary {
       position: relative;
       overflow: hidden;
@@ -263,47 +223,12 @@
         filter 0.22s var(--spring-press);
     }
 
-    .glass-btn-primary::before {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 6%;
-      right: 6%;
-      height: 46%;
-      border-radius: var(--radius-lg) var(--radius-lg) 999px 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.04));
-      pointer-events: none;
-    }
-
-    .glass-btn-primary::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -90%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
-      transform: skewX(-24deg);
-      transition: left 0.58s var(--spring-press);
-      pointer-events: none;
-    }
-
-    .glass-btn-primary:hover::after {
-      left: 130%;
-    }
-
     .glass-btn-primary:active,
     .glass-btn-primary.is-tapped {
       transform: scale(0.955);
       transition-duration: 0.11s;
-      transition-timing-function: var(--spring-press);
-      filter: saturate(1.12) brightness(0.97);
-      box-shadow:
-        0 6px 16px rgba(37, 99, 235, 0.22),
-        inset 0 2px 6px rgba(15, 23, 42, 0.26);
     }
 
-    /* Вторичная стеклянная кнопка Origin OS 7 */
     .glass-btn-secondary {
       position: relative;
       overflow: hidden;
@@ -331,13 +256,8 @@
     .glass-btn-secondary.is-tapped {
       transform: scale(0.96);
       transition-duration: 0.11s;
-      transition-timing-function: var(--spring-press);
-      box-shadow:
-        0 4px 10px rgba(11, 27, 56, 0.07),
-        inset 0 2px 5px rgba(15, 23, 42, 0.08);
     }
 
-    /* Стеклянные панели Origin OS 7 */
     .card {
       position: relative;
       overflow: hidden;
@@ -350,35 +270,102 @@
       -webkit-backdrop-filter: blur(30px) saturate(195%);
     }
 
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 8%;
-      right: 8%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
-      pointer-events: none;
+    /* Компактная стеклянная плашка мысли прямо сверху под шапкой */
+    .top-quote-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.16), transparent 60%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
     }
 
+    .top-quote-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quote-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+    }
+
+    .quote-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--origin-deep);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
+    }
+
+    .quote-badge.pulse {
+      transform: scale(1.12);
+      background: rgba(219, 234, 254, 0.94);
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.44;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
+    }
+
+    .quote-text.switching {
+      opacity: 0.2;
+      transform: translateY(4px) scale(0.99);
+    }
+
+    /* Главная карточка с акцентом на ДНИ */
     .hero-card {
       text-align: center;
-      padding: 22px 16px 18px;
+      padding: 20px 16px 18px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.54) 100%);
+      border-color: rgba(167, 243, 208, 0.92);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .hero-eyebrow {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--origin-deep);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.72) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+      color: #047857;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(209, 250, 229, 0.82) 100%);
+      border: 1px solid rgba(167, 243, 208, 0.95);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
       padding: 6px 14px;
       border-radius: var(--radius-pill);
-      margin-bottom: 12px;
     }
 
     .hero-title {
@@ -389,9 +376,9 @@
     }
 
     .hero-subtitle {
-      margin: 0 0 18px;
-      font-size: 14px;
-      line-height: 1.45;
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.4;
       color: var(--text-secondary);
     }
 
@@ -402,13 +389,31 @@
     }
 
     .time-box {
-      background: linear-gradient(175deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.56) 100%);
+      background: linear-gradient(175deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
       border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
         0 8px 18px rgba(11, 27, 56, 0.06),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
       border-radius: var(--radius-md);
       padding: 12px 4px;
+    }
+
+    .time-box.days-highlight {
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.24) 0%, rgba(209, 250, 229, 0.78) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow:
+        0 10px 22px rgba(16, 185, 129, 0.20),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .time-box.days-highlight .time-val {
+      color: #065f46;
+      font-size: 25px;
+    }
+
+    .time-box.days-highlight .time-label {
+      color: #047857;
+      font-weight: 800;
     }
 
     .time-val {
@@ -435,20 +440,68 @@
     .metric-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(162deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+      background: linear-gradient(162deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
       border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 15px;
       box-shadow: var(--glass-elevation), var(--glass-refraction);
       backdrop-filter: blur(26px) saturate(190%);
       -webkit-backdrop-filter: blur(26px) saturate(190%);
     }
 
+    .metric-card.tone-emerald {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.56) 100%);
+      border-color: rgba(110, 231, 183, 0.85);
+    }
+
+    .metric-card.tone-amber {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(254, 243, 199, 0.52) 100%);
+      border-color: rgba(252, 211, 77, 0.85);
+    }
+
+    .metric-card.tone-cyan {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(6, 182, 212, 0.22), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(224, 242, 254, 0.56) 100%);
+      border-color: rgba(125, 211, 252, 0.85);
+    }
+
+    .metric-card.tone-violet {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.20), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(237, 233, 254, 0.54) 100%);
+      border-color: rgba(196, 181, 253, 0.85);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .metric-label {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+    }
+
+    .metric-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 10px rgba(11, 27, 56, 0.06);
     }
 
     .metric-value {
@@ -459,66 +512,27 @@
       color: var(--text-primary);
     }
 
+    .metric-card.tone-emerald .metric-value {
+      color: #065f46;
+    }
+
+    .metric-card.tone-amber .metric-value {
+      color: #92400e;
+    }
+
+    .metric-card.tone-cyan .metric-value {
+      color: #075985;
+    }
+
+    .metric-card.tone-violet .metric-value {
+      color: #5b21b6;
+    }
+
     .metric-sub {
       margin-top: 4px;
       font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
-    }
-
-    .quote-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .quote-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .quote-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .quote-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--origin-deep);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.72) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
-    }
-
-    .quote-badge.pulse {
-      transform: scale(1.12);
-      background: rgba(219, 234, 254, 0.92);
-    }
-
-    .quote-text {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
-    }
-
-    .quote-text.switching {
-      opacity: 0.2;
-      transform: translateY(4px) scale(0.99);
     }
 
     .actions-stack {
@@ -530,7 +544,7 @@
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       margin-bottom: 14px;
     }
 
@@ -545,15 +559,21 @@
       padding-left: 2px;
     }
 
+    .date-picker-box {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
     .glass-input {
       width: 100%;
       border: 1px solid rgba(255, 255, 255, 0.92);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.80);
       color: var(--text-primary);
       border-radius: var(--radius-md);
-      padding: 13px 14px;
-      font-size: 16px;
-      font-weight: 600;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 700;
       font-family: inherit;
       outline: none;
       box-shadow: inset 0 1.5px 3px rgba(11, 27, 56, 0.05), 0 4px 12px rgba(11, 27, 56, 0.03);
@@ -561,9 +581,35 @@
     }
 
     .glass-input:focus {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       border-color: var(--origin-cyan);
       box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 8px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .preset-chip {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring-bounce), background 0.18s ease, color 0.18s ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.94);
+      background: rgba(224, 242, 254, 0.92);
+      color: var(--origin-deep);
     }
 
     .status-toast {
@@ -597,13 +643,32 @@
 
     <!-- Главный экран счётчика -->
     <section id="dashboardView" class="actions-stack">
+      <!-- Мысль дня вынесена наверх под шапку, чтобы сразу бросалась в глаза -->
+      <div class="card top-quote-card">
+        <div class="top-quote-head">
+          <div class="quote-title-wrap">
+            <span class="section-title">Мысль момента</span>
+            <span id="quoteCounter" class="quote-badge">1 / 15</span>
+          </div>
+          <button id="nextQuoteBtn" class="glass-btn" type="button">Новая мысль</button>
+        </div>
+        <p id="quoteText" class="quote-text"></p>
+      </div>
+
       <div class="card hero-card">
-        <span class="hero-eyebrow">Чистое дыхание</span>
+        <div class="hero-top-row">
+          <span class="hero-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Чистое дыхание
+          </span>
+        </div>
         <h1 class="hero-title">Свобода от сигарет</h1>
         <p id="startDateText" class="hero-subtitle">Отсчёт запущен</p>
 
         <div class="timer-grid">
-          <div class="time-box">
+          <div class="time-box days-highlight">
             <div id="daysVal" class="time-val">0</div>
             <div class="time-label">дней</div>
           </div>
@@ -623,37 +688,63 @@
       </div>
 
       <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="metric-label">Сэкономлено</div>
+        <div class="metric-card tone-emerald">
+          <div class="metric-head">
+            <span class="metric-label">Сэкономлено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="3"/>
+                <circle cx="12" cy="12" r="2.5"/>
+              </svg>
+            </span>
+          </div>
           <div id="moneyVal" class="metric-value">0 ₽</div>
           <div class="metric-sub">осталось в кармане</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-label">Не выкурено</div>
+
+        <div class="metric-card tone-amber">
+          <div class="metric-head">
+            <span class="metric-label">Не выкурено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 16h12v4H2z"/>
+                <path d="M18 16h4v4h-4z"/>
+                <path d="M19 12c0-1.5 1.5-2 1.5-3.5S19 6 19 5"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="#dc2626"/>
+              </svg>
+            </span>
+          </div>
           <div id="cigsVal" class="metric-value">0</div>
           <div id="packsSub" class="metric-sub">0 пачек</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-label">Время на перекуры</div>
+
+        <div class="metric-card tone-cyan">
+          <div class="metric-head">
+            <span class="metric-label">Время на перекуры</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </span>
+          </div>
           <div id="savedTimeVal" class="metric-value">0 мин</div>
           <div class="metric-sub">возвращено себе</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-label">Ритм до отказа</div>
+
+        <div class="metric-card tone-violet">
+          <div class="metric-head">
+            <span class="metric-label">Ритм до отказа</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 8-8"/>
+                <polyline points="17 7 21 7 21 11"/>
+              </svg>
+            </span>
+          </div>
           <div id="paceVal" class="metric-value">20 / дн</div>
           <div id="pricePaceSub" class="metric-sub">180 ₽ за пачку</div>
         </div>
-      </div>
-
-      <div class="card quote-card">
-        <div class="quote-header">
-          <div class="quote-title-wrap">
-            <h2 class="section-title">Настрой на день</h2>
-            <span id="quoteCounter" class="quote-badge">1 / 15</span>
-          </div>
-          <button id="nextQuoteBtn" class="glass-btn" type="button">Новая мысль</button>
-        </div>
-        <p id="quoteText" class="quote-text"></p>
       </div>
 
       <div class="actions-stack">
@@ -666,12 +757,21 @@
     <section id="settingsView" class="card hidden">
       <span id="onboardingBadge" class="hero-eyebrow hidden">Первый шаг</span>
       <h1 id="settingsTitle" class="hero-title">Настройки счётчика</h1>
-      <p id="settingsSubtitle" class="hero-subtitle">Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.</p>
+      <p id="settingsSubtitle" class="hero-subtitle">Укажи дату отказа, привычный ритм и цену пачки — расчёт обновится сразу и сохранится на устройстве.</p>
 
       <form id="settingsForm">
         <div class="form-group">
-          <label class="form-label" for="quitDateInput">Когда бросил курить (дата и время)</label>
-          <input id="quitDateInput" class="glass-input" type="datetime-local" required />
+          <label class="form-label">Когда бросил курить (дата и время)</label>
+          <div class="date-picker-box">
+            <input id="quitDateOnlyInput" class="glass-input" type="date" required aria-label="Дата отказа" />
+            <input id="quitTimeOnlyInput" class="glass-input" type="time" required aria-label="Время отказа" />
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="preset-chip" data-preset="now">Только что</button>
+            <button type="button" class="preset-chip" data-preset="yesterday">Вчера</button>
+            <button type="button" class="preset-chip" data-preset="week">7 дней назад</button>
+            <button type="button" class="preset-chip" data-preset="month">30 дней назад</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -758,15 +858,20 @@
       el.addEventListener("pointerleave", release, { passive: true });
     }
 
-    function getDefaultDateTimeLocal() {
-      const now = new Date();
-      const offsetMs = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
+    function toLocalDateTimeParts(dateObj = new Date()) {
+      const offsetMs = dateObj.getTimezoneOffset() * 60000;
+      const localIso = new Date(dateObj.getTime() - offsetMs).toISOString();
+      return {
+        date: localIso.slice(0, 10),
+        time: localIso.slice(11, 16),
+        combined: localIso.slice(0, 16)
+      };
     }
 
     function loadSettings() {
+      const nowParts = toLocalDateTimeParts(new Date());
       const defaults = {
-        quitAt: getDefaultDateTimeLocal(),
+        quitAt: nowParts.combined,
         cigsPerDay: 20,
         packPrice: 180,
         cigsInPack: 20,
@@ -810,7 +915,8 @@
     const settingsTitle = document.getElementById("settingsTitle");
     const settingsSubtitle = document.getElementById("settingsSubtitle");
 
-    const quitDateInput = document.getElementById("quitDateInput");
+    const quitDateOnlyInput = document.getElementById("quitDateOnlyInput");
+    const quitTimeOnlyInput = document.getElementById("quitTimeOnlyInput");
     const cigsPerDayInput = document.getElementById("cigsPerDayInput");
     const packPriceInput = document.getElementById("packPriceInput");
     const cigsInPackInput = document.getElementById("cigsInPackInput");
@@ -822,8 +928,36 @@
     bindGlassSpring(nextQuoteBtn, "light");
     bindGlassSpring(shareBtn, "medium");
 
+    function setDateTimeInputsFromString(dtStr) {
+      const parsed = new Date(dtStr);
+      const parts = toLocalDateTimeParts(Number.isFinite(parsed.getTime()) ? parsed : new Date());
+      quitDateOnlyInput.value = parts.date;
+      quitTimeOnlyInput.value = parts.time;
+    }
+
+    function getCombinedDateTimeFromInputs() {
+      const d = quitDateOnlyInput.value;
+      const t = quitTimeOnlyInput.value || "00:00";
+      if (!d) return toLocalDateTimeParts(new Date()).combined;
+      return `${d}T${t}`;
+    }
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        triggerHaptic("light");
+        const mode = chip.getAttribute("data-preset");
+        const target = new Date();
+        if (mode === "yesterday") target.setDate(target.getDate() - 1);
+        if (mode === "week") target.setDate(target.getDate() - 7);
+        if (mode === "month") target.setDate(target.getDate() - 30);
+        const parts = toLocalDateTimeParts(target);
+        quitDateOnlyInput.value = parts.date;
+        quitTimeOnlyInput.value = parts.time;
+      });
+    });
+
     function fillSettingsForm() {
-      quitDateInput.value = settings.quitAt;
+      setDateTimeInputsFromString(settings.quitAt);
       cigsPerDayInput.value = settings.cigsPerDay;
       packPriceInput.value = settings.packPrice;
       cigsInPackInput.value = settings.cigsInPack;
@@ -837,7 +971,7 @@
 
       if (onboardingMode) {
         settingsTitle.textContent = "Давай настроим отсчёт";
-        settingsSubtitle.textContent = "Укажи дату и время отказа от сигарет, привычный расход и цену пачки — после этого запустится твой персональный счётчик.";
+        settingsSubtitle.textContent = "Укажи дату отказа, привычный ритм и цену пачки — после этого запустится твой персональный счётчик.";
       } else {
         settingsTitle.textContent = "Настройки счётчика";
         settingsSubtitle.textContent = "Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.";
@@ -939,7 +1073,7 @@
     settingsForm.addEventListener("submit", (e) => {
       e.preventDefault();
       settings = {
-        quitAt: quitDateInput.value || getDefaultDateTimeLocal(),
+        quitAt: getCombinedDateTimeFromInputs(),
         cigsPerDay: Math.max(1, Number(cigsPerDayInput.value) || 20),
         packPrice: Math.max(1, Number(packPriceInput.value) || 180),
         cigsInPack: Math.max(1, Number(cigsInPackInput.value) || 20),
