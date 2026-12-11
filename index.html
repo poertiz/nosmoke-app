@@ -42,8 +42,9 @@
       --radius-sm: 12px;
       --radius-pill: 999px;
 
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tg-top-inset: var(--tg-content-safe-area-inset-top, var(--tg-safe-area-inset-top, 0px));
+      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-top-inset, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
     }
 
     * {
@@ -129,7 +130,7 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 28px);
+      padding: calc(var(--safe-top) + 52px) 16px calc(var(--safe-bottom) + 28px);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1331,12 +1332,34 @@
     ];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function applyTelegramInsets() {
+      if (!tg) return;
+      try {
+        const topInset =
+          (tg.contentSafeAreaInset && Number(tg.contentSafeAreaInset.top)) ||
+          (tg.safeAreaInset && Number(tg.safeAreaInset.top)) ||
+          0;
+        if (topInset > 0) {
+          document.documentElement.style.setProperty("--tg-top-inset", `${topInset}px`);
+        }
+      } catch (e) {}
+    }
+
     if (tg) {
       tg.ready();
       try {
         tg.expand();
+        if (typeof tg.requestFullscreen === "function") {
+          tg.requestFullscreen();
+        }
         if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0b0c10");
         if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0b0c10");
+        applyTelegramInsets();
+        if (typeof tg.onEvent === "function") {
+          tg.onEvent("safeAreaChanged", applyTelegramInsets);
+          tg.onEvent("contentSafeAreaChanged", applyTelegramInsets);
+          tg.onEvent("viewportChanged", applyTelegramInsets);
+        }
       } catch (e) {}
     }
 
