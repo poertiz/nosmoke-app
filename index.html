@@ -7,35 +7,39 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --text-primary: #0b1422;
-      --text-secondary: #3f516b;
-      --text-muted: #667892;
+      --bg-obsidian: #0b0c10;
+      --surface-card: #151821;
+      --surface-elevated: #1c202b;
+      --surface-inset: #10131a;
 
-      /* Origin OS 7 Liquid Glass */
-      --glass-edge: rgba(255, 255, 255, 0.92);
+      --text-primary: #f5f7fa;
+      --text-secondary: #9aa3b2;
+      --text-muted: #667085;
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --accent-emerald: #10b981;
+      --accent-emerald-bright: #34d399;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-sunset: linear-gradient(135deg, #ff7e29 0%, #f43f5e 52%, #c026d3 100%);
+
       --glass-refraction:
-        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.98),
-        inset 0 -2px 4px rgba(15, 23, 42, 0.06),
-        inset 1px 0 2px rgba(255, 255, 255, 0.7),
-        inset -1px 0 2px rgba(255, 255, 255, 0.7);
-      --glass-elevation:
-        0 18px 38px rgba(11, 27, 56, 0.10),
-        0 4px 12px rgba(11, 27, 56, 0.05);
-
-      --origin-cyan: #06b6d4;
-      --origin-blue: #2563eb;
-      --origin-emerald: #10b981;
-      --origin-amber: #f59e0b;
-      --origin-violet: #8b5cf6;
-      --origin-deep: #0369a1;
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+      --card-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.52),
+        0 4px 12px rgba(0, 0, 0, 0.32);
 
       --spring-press: cubic-bezier(0.2, 0.9, 0.3, 1);
       --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-      --radius-xl: 30px;
-      --radius-lg: 24px;
-      --radius-md: 18px;
-      --radius-sm: 14px;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
       --radius-pill: 999px;
 
       --safe-top: env(safe-area-inset-top, 0px);
@@ -53,7 +57,7 @@
       min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text-primary);
-      background-color: #e6effb;
+      background-color: var(--bg-obsidian);
       overflow-x: hidden;
     }
 
@@ -64,72 +68,59 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 82% 58% at 18% 12%, rgba(110, 231, 183, 0.52) 0%, transparent 64%),
-        radial-gradient(ellipse 76% 56% at 86% 18%, rgba(167, 243, 208, 0.48) 0%, transparent 65%),
-        radial-gradient(ellipse 84% 64% at 76% 84%, rgba(153, 246, 228, 0.44) 0%, transparent 66%),
-        radial-gradient(ellipse 78% 58% at 22% 86%, rgba(187, 247, 208, 0.50) 0%, transparent 65%),
-        linear-gradient(165deg, #f4fbf7 0%, #e7f6ee 52%, #e3f2ea 100%);
+        radial-gradient(ellipse 80% 50% at 15% 5%, rgba(16, 185, 129, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 75% 48% at 88% 12%, rgba(56, 189, 248, 0.10) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 55% at 80% 92%, rgba(192, 38, 211, 0.12) 0%, transparent 64%),
+        radial-gradient(ellipse 75% 50% at 18% 90%, rgba(255, 126, 41, 0.10) 0%, transparent 62%),
+        linear-gradient(180deg, #0a0b0e 0%, #0e1016 52%, #0a0b0f 100%);
     }
 
     .ambient-bg::before {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.14'%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.05'%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 180px 180px;
       background-repeat: repeat;
-      opacity: 0.9;
-    }
-
-    .ambient-bg::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
-        radial-gradient(rgba(5, 150, 105, 0.04) 1px, transparent 1px);
-      background-size: 28px 28px;
-      background-position: 0 0, 14px 14px;
-      opacity: 0.55;
     }
 
     .ambient-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(46px);
-      opacity: 0.72;
-      animation: floatOrb 12s ease-in-out infinite alternate;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
     }
 
     .orb-1 {
       width: 240px;
       height: 240px;
-      top: -40px;
+      top: -60px;
       left: -50px;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.52), rgba(59, 130, 246, 0.14));
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
     }
 
     .orb-2 {
       width: 260px;
       height: 260px;
-      top: 28%;
-      right: -70px;
-      background: radial-gradient(circle, rgba(167, 139, 250, 0.44), rgba(56, 189, 248, 0.12));
-      animation-delay: -4s;
+      top: 34%;
+      right: -80px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.20), transparent 70%);
+      animation-delay: -5s;
     }
 
     .orb-3 {
-      width: 250px;
-      height: 250px;
-      bottom: -60px;
-      left: 14%;
-      background: radial-gradient(circle, rgba(52, 211, 153, 0.42), rgba(14, 165, 233, 0.12));
-      animation-delay: -8s;
+      width: 260px;
+      height: 260px;
+      bottom: -80px;
+      left: 12%;
+      background: radial-gradient(circle, rgba(255, 126, 41, 0.22), transparent 70%);
+      animation-delay: -9s;
     }
 
     @keyframes floatOrb {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(14px, -18px, 0) scale(1.08); }
+      100% { transform: translate3d(12px, -16px, 0) scale(1.06); }
     }
 
     .app-shell {
@@ -160,11 +151,11 @@
       gap: 9px;
       padding: 9px 16px;
       border-radius: var(--radius-pill);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 100%);
-      border: 1px solid var(--glass-edge);
-      box-shadow: var(--glass-elevation), var(--glass-refraction);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      background: rgba(24, 28, 38, 0.86);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), var(--glass-refraction);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       font-size: 14px;
       font-weight: 800;
       letter-spacing: -0.015em;
@@ -175,10 +166,9 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--origin-cyan), var(--origin-blue));
-      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18), 0 0 12px rgba(16, 185, 129, 0.45);
     }
-
 
     .top-right-group {
       display: inline-flex;
@@ -192,15 +182,15 @@
       gap: 5px;
       padding: 8px 12px;
       border-radius: var(--radius-pill);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(209, 250, 229, 0.68) 100%);
-      border: 1px solid rgba(167, 243, 208, 0.96);
-      box-shadow: 0 8px 18px rgba(11, 27, 56, 0.07), var(--glass-refraction);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: rgba(24, 28, 38, 0.86);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34), var(--glass-refraction);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       font-size: 12px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: #065f46;
+      color: #60a5fa;
       white-space: nowrap;
     }
 
@@ -211,21 +201,20 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      border: 1px solid var(--glass-edge);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid var(--border-strong);
+      background: rgba(28, 32, 43, 0.90);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 8px 14px;
+      padding: 8px 15px;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: -0.01em;
       font-family: inherit;
       cursor: pointer;
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       box-shadow:
-        0 8px 18px rgba(11, 27, 56, 0.08),
-        0 2px 5px rgba(37, 99, 235, 0.05),
+        0 8px 18px rgba(0, 0, 0, 0.34),
         var(--glass-refraction);
       transition:
         transform 0.36s var(--spring-bounce),
@@ -247,7 +236,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: var(--radius-lg);
       padding: 15px 20px;
       font-size: 15.5px;
@@ -255,14 +244,11 @@
       letter-spacing: -0.015em;
       font-family: inherit;
       color: #ffffff;
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.92) 0%, rgba(37, 99, 235, 0.92) 56%, rgba(16, 185, 129, 0.88) 100%);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: var(--accent-sunset);
       box-shadow:
-        0 14px 30px rgba(37, 99, 235, 0.26),
-        0 4px 12px rgba(6, 182, 212, 0.22),
-        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.82),
-        inset 0 -2px 4px rgba(15, 23, 42, 0.22);
+        0 12px 28px rgba(244, 63, 94, 0.32),
+        0 4px 14px rgba(255, 126, 41, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
       cursor: pointer;
       transition:
         transform 0.4s var(--spring-bounce),
@@ -280,18 +266,16 @@
       position: relative;
       overflow: hidden;
       width: 100%;
-      border: 1px solid var(--glass-edge);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 14px 18px;
       font-size: 15px;
       font-weight: 700;
       font-family: inherit;
       color: var(--text-primary);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      background: rgba(28, 32, 43, 0.92);
       box-shadow:
-        0 10px 24px rgba(11, 27, 56, 0.08),
+        0 10px 24px rgba(0, 0, 0, 0.36),
         var(--glass-refraction);
       cursor: pointer;
       transition:
@@ -308,15 +292,13 @@
     .card {
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.12), transparent 58%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.82) 0%, rgba(236, 253, 245, 0.56) 100%);
-      border: 1px solid rgba(209, 250, 229, 0.95);
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(18, 21, 29, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-xl);
       padding: 18px;
-      box-shadow: var(--glass-elevation), var(--glass-refraction);
-      backdrop-filter: blur(30px) saturate(195%);
-      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
     }
 
     .card::before,
@@ -327,9 +309,8 @@
       inset: 0;
       pointer-events: none;
       background:
-        url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.09'%3E  %3Cpath d='M26 24c0-8 7-14 15-14 0 8-6 15-15 14zm0 0v10'/%3E  %3Cpath d='M92 98h8l3-7 5 14 4-9 2 2h9'/%3E  %3Cpath d='M28 104c3-2.5 7-2.5 10 0s7 2.5 10 0'/%3E  %3Cpath d='M104 22v7m-4 0c-5 0-8 4-8 10v5c0 3 2 4 5 4 2 0 4-1 4-4V29zm5 0c5 0 8 4 8 10v5c0 3-2 4-5 4-2 0-4-1-4-4V29z'/%3E%3C/g%3E%3C/svg%3E") repeat,
-        radial-gradient(circle at 12% 8%, rgba(110, 231, 183, 0.14), transparent 55%);
-      background-size: 140px 140px, 100% 100%;
+        url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='1.0' stroke-linecap='round' stroke-linejoin='round' opacity='0.045'%3E  %3Cpath d='M26 24c0-8 7-14 15-14 0 8-6 15-15 14zm0 0v10'/%3E  %3Cpath d='M92 98h8l3-7 5 14 4-9 2 2h9'/%3E  %3Cpath d='M28 104c3-2.5 7-2.5 10 0s7 2.5 10 0'/%3E  %3Cpath d='M104 22v7m-4 0c-5 0-8 4-8 10v5c0 3 2 4 5 4 2 0 4-1 4-4V29zm5 0c5 0 8 4 8 10v5c0 3-2 4-5 4-2 0-4-1-4-4V29z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+      background-size: 140px 140px;
     }
 
     /* Главная карточка с акцентом на ДНИ */
@@ -337,9 +318,9 @@
       text-align: center;
       padding: 18px 16px 16px;
       background:
-        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.54) 100%);
-      border-color: rgba(167, 243, 208, 0.92);
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 62%),
+        linear-gradient(165deg, rgba(26, 31, 42, 0.95) 0%, rgba(18, 21, 29, 0.97) 100%);
+      border-color: rgba(255, 255, 255, 0.09);
     }
 
     .hero-top-row {
@@ -347,7 +328,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .hero-eyebrow {
@@ -358,23 +339,24 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #047857;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(209, 250, 229, 0.82) 100%);
-      border: 1px solid rgba(167, 243, 208, 0.95);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
-      padding: 5px 13px;
+      color: var(--accent-emerald-bright);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+      padding: 5px 14px;
       border-radius: var(--radius-pill);
     }
 
     .hero-title {
       margin: 0 0 4px;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.025em;
+      color: var(--text-primary);
     }
 
     .hero-subtitle {
-      margin: 0 0 14px;
+      margin: 0 0 15px;
       font-size: 13px;
       line-height: 1.35;
       color: var(--text-secondary);
@@ -387,30 +369,30 @@
     }
 
     .time-box {
-      background: linear-gradient(175deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.58) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(32, 37, 49, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       box-shadow:
-        0 8px 18px rgba(11, 27, 56, 0.06),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+        0 8px 18px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-md);
-      padding: 11px 4px;
+      padding: 12px 4px;
     }
 
     .time-box.days-highlight {
-      background: linear-gradient(165deg, rgba(16, 185, 129, 0.24) 0%, rgba(209, 250, 229, 0.78) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.10) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.45);
       box-shadow:
-        0 10px 22px rgba(16, 185, 129, 0.20),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+        0 10px 24px rgba(16, 185, 129, 0.18),
+        inset 0 1px 0 rgba(167, 243, 208, 0.25);
     }
 
     .time-box.days-highlight .time-val {
-      color: #065f46;
+      color: var(--accent-emerald-bright);
       font-size: 24px;
     }
 
     .time-box.days-highlight .time-label {
-      color: #047857;
+      color: #6ee7b7;
       font-weight: 800;
     }
 
@@ -423,40 +405,37 @@
     }
 
     .time-label {
-      margin-top: 2px;
+      margin-top: 3px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     /* Плашка-слайдер цитат */
     .mid-quote-strip {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       margin: 2px auto 0;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      padding: 12px 13px 11px;
-      border-radius: 24px;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.16), transparent 60%),
-        radial-gradient(circle at 88% 100%, rgba(37, 99, 235, 0.12), transparent 62%),
-        linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.58) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 14px 30px rgba(11, 27, 56, 0.09),
-        var(--glass-refraction);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      padding: 13px 14px 12px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 23, 31, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       touch-action: pan-y;
       user-select: none;
     }
 
     .mid-quote-strip.is-author {
       background:
-        radial-gradient(circle at 14% 0%, rgba(139, 92, 246, 0.22), transparent 62%),
-        linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(237, 233, 254, 0.66) 100%);
-      border-color: rgba(196, 181, 253, 0.96);
+        radial-gradient(circle at 14% 0%, rgba(168, 85, 247, 0.20), transparent 62%),
+        linear-gradient(165deg, rgba(28, 26, 44, 0.95) 0%, rgba(19, 21, 31, 0.97) 100%);
+      border-color: rgba(168, 85, 247, 0.35);
     }
 
     .quote-slider-top {
@@ -469,25 +448,25 @@
     .mid-quote-meta {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .mid-quote-tag {
       font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--origin-deep);
+      color: var(--text-secondary);
     }
 
     .author-pill {
       font-size: 10px;
       font-weight: 800;
-      color: #5b21b6;
-      background: rgba(237, 233, 254, 0.94);
-      border: 1px solid rgba(196, 181, 253, 0.95);
-      padding: 1px 7px;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 2px 8px;
       border-radius: var(--radius-pill);
     }
 
@@ -495,23 +474,23 @@
       font-size: 10.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      padding: 2px 8px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 2px 9px;
       border-radius: var(--radius-pill);
       transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
     }
 
     .quote-badge.pulse {
       transform: scale(1.12);
-      background: rgba(219, 234, 254, 0.94);
+      background: rgba(56, 189, 248, 0.22);
     }
 
     .quote-nav-group {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .quote-arrow-btn {
@@ -523,18 +502,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.82) 100%);
-      color: var(--origin-deep);
-      box-shadow: 0 5px 12px rgba(11, 27, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(36, 41, 54, 0.92);
+      color: var(--text-primary);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       cursor: pointer;
       transition: transform 0.34s var(--spring-bounce), background 0.18s var(--spring-press), color 0.18s var(--spring-press);
     }
 
     .quote-arrow-btn.is-paused {
-      background: linear-gradient(160deg, rgba(254, 243, 199, 0.95) 0%, rgba(253, 230, 138, 0.85) 100%);
-      color: #92400e;
-      border-color: rgba(252, 211, 77, 0.95);
+      background: rgba(245, 158, 11, 0.20);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.42);
     }
 
     .mid-quote-strip.is-auto-paused .quote-progress-fill {
@@ -564,10 +543,10 @@
     .quote-text {
       margin: 0;
       width: 100%;
-      font-size: 13px;
-      line-height: 1.4;
-      font-weight: 600;
-      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.42;
+      font-weight: 500;
+      color: #e5e9f0;
       transition: opacity 0.18s var(--spring-press), transform 0.32s var(--spring-bounce);
     }
 
@@ -597,16 +576,15 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding-top: 1px;
+      padding-top: 2px;
     }
 
     .quote-progress-track {
       position: relative;
       flex: 1;
-      height: 6px;
+      height: 5px;
       border-radius: var(--radius-pill);
-      background: rgba(11, 27, 56, 0.08);
-      box-shadow: inset 0 1px 2px rgba(11, 27, 56, 0.12);
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
       cursor: pointer;
     }
@@ -615,8 +593,8 @@
       height: 100%;
       width: 2%;
       border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--origin-cyan), var(--origin-blue));
-      box-shadow: 0 0 8px rgba(6, 182, 212, 0.45);
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
       transition: width 0.28s var(--spring-press);
     }
 
@@ -637,43 +615,37 @@
     .metric-card {
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.11), transparent 60%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 253, 244, 0.54) 100%);
-      border: 1px solid rgba(209, 250, 229, 0.92);
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--glass-elevation), var(--glass-refraction);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      padding: 15px 14px;
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
     }
 
     .metric-card.tone-emerald {
       background:
-        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.22), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.56) 100%);
-      border-color: rgba(110, 231, 183, 0.85);
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
     }
 
     .metric-card.tone-amber {
       background:
-        radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.22), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(254, 243, 199, 0.52) 100%);
-      border-color: rgba(252, 211, 77, 0.85);
+        radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
     }
 
     .metric-card.tone-cyan {
       background:
-        radial-gradient(circle at 100% 0%, rgba(6, 182, 212, 0.22), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(224, 242, 254, 0.56) 100%);
-      border-color: rgba(125, 211, 252, 0.85);
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
     }
 
     .metric-card.tone-violet {
       background:
-        radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.20), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(237, 233, 254, 0.54) 100%);
-      border-color: rgba(196, 181, 253, 0.85);
+        radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
     }
 
     .metric-head {
@@ -681,30 +653,49 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
     }
 
     .metric-label {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--text-primary);
     }
 
     .metric-icon {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 4px 10px rgba(11, 27, 56, 0.06);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .metric-card.tone-emerald .metric-icon {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .metric-card.tone-amber .metric-icon {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .metric-card.tone-cyan .metric-icon {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .metric-card.tone-violet .metric-icon {
+      background: rgba(168, 85, 247, 0.12);
+      border-color: rgba(168, 85, 247, 0.28);
     }
 
     .metric-value {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
@@ -712,26 +703,26 @@
     }
 
     .metric-card.tone-emerald .metric-value {
-      color: #065f46;
+      color: #34d399;
     }
 
     .metric-card.tone-amber .metric-value {
-      color: #92400e;
+      color: #fbbf24;
     }
 
     .metric-card.tone-cyan .metric-value {
-      color: #075985;
+      color: #38bdf8;
     }
 
     .metric-card.tone-violet .metric-value {
-      color: #5b21b6;
+      color: #c084fc;
     }
 
     .metric-sub {
-      margin-top: 3px;
+      margin-top: 4px;
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .actions-stack {
@@ -766,23 +757,24 @@
 
     .glass-input {
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid var(--border-strong);
+      background: rgba(16, 19, 26, 0.92);
       color: var(--text-primary);
+      color-scheme: dark;
       border-radius: var(--radius-md);
       padding: 13px 12px;
       font-size: 15px;
       font-weight: 700;
       font-family: inherit;
       outline: none;
-      box-shadow: inset 0 1.5px 3px rgba(11, 27, 56, 0.05), 0 4px 12px rgba(11, 27, 56, 0.03);
+      box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35);
       transition: border-color 0.18s var(--spring-press), box-shadow 0.22s var(--spring-press), background 0.18s var(--spring-press);
     }
 
     .glass-input:focus {
-      background: rgba(255, 255, 255, 0.97);
-      border-color: var(--origin-cyan);
-      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 8px 18px rgba(37, 99, 235, 0.08);
+      background: rgba(24, 28, 38, 0.98);
+      border-color: #ff7e29;
+      box-shadow: 0 0 0 3px rgba(255, 126, 41, 0.22);
     }
 
     .quick-presets {
@@ -793,11 +785,11 @@
     }
 
     .preset-chip {
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-strong);
+      background: rgba(32, 37, 49, 0.88);
       color: var(--text-secondary);
       border-radius: var(--radius-pill);
-      padding: 6px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       font-family: inherit;
@@ -807,15 +799,15 @@
 
     .preset-chip:active {
       transform: scale(0.94);
-      background: rgba(224, 242, 254, 0.92);
-      color: var(--origin-deep);
+      background: rgba(255, 126, 41, 0.20);
+      color: #fdba74;
     }
 
     .status-toast {
       text-align: center;
       font-size: 13px;
       font-weight: 700;
-      color: var(--origin-deep);
+      color: #fdba74;
       min-height: 20px;
     }
 
@@ -826,28 +818,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 15px;
+      padding: 14px 15px;
       border-radius: var(--radius-lg);
       background:
-        radial-gradient(circle at 92% 15%, rgba(245, 158, 11, 0.24), transparent 62%),
-        linear-gradient(162deg, rgba(255, 255, 255, 0.88) 0%, rgba(254, 249, 195, 0.56) 100%);
-      border: 1px solid rgba(253, 224, 71, 0.92);
-      box-shadow: var(--glass-elevation), var(--glass-refraction);
-      backdrop-filter: blur(26px) saturate(195%);
-      -webkit-backdrop-filter: blur(26px) saturate(195%);
+        radial-gradient(circle at 92% 15%, rgba(255, 126, 41, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
     }
 
     .stars-gift-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
     }
 
     .stars-gift-title {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
-      color: #78350f;
+      color: var(--text-primary);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -862,17 +854,17 @@
 
     .stars-gift-btn {
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: var(--radius-pill);
-      padding: 9px 14px;
-      font-size: 12.5px;
+      padding: 10px 16px;
+      font-size: 13px;
       font-weight: 800;
       font-family: inherit;
       color: #ffffff;
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      background: var(--accent-sunset);
       box-shadow:
-        0 8px 18px rgba(245, 158, 11, 0.28),
-        inset 0 1px 1px rgba(255, 255, 255, 0.75);
+        0 8px 20px rgba(244, 63, 94, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
       cursor: pointer;
       transition: transform 0.32s var(--spring-bounce), box-shadow 0.2s var(--spring-press);
     }
@@ -886,9 +878,9 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(11, 20, 34, 0.42);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(5, 6, 9, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -898,22 +890,21 @@
     .modal-card {
       width: 100%;
       max-width: 448px;
-      background:
-        radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.16), transparent 58%),
-        linear-gradient(168deg, rgba(255, 255, 255, 0.97) 0%, rgba(244, 251, 247, 0.95) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.98);
+      background: linear-gradient(168deg, #1b1f2b 0%, #12151e 100%);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-xl);
       padding: 18px 16px 16px;
-      box-shadow: 0 24px 50px rgba(11, 27, 56, 0.24);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      color: var(--text-primary);
     }
 
     .stars-modal-card {
       background:
-        radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.18), transparent 58%),
-        linear-gradient(168deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 251, 247, 0.94) 100%);
+        radial-gradient(circle at 88% 10%, rgba(255, 126, 41, 0.16), transparent 58%),
+        linear-gradient(168deg, #1b1f2b 0%, #12151e 100%);
     }
 
     .stars-tiers {
@@ -923,8 +914,8 @@
     }
 
     .star-tier-btn {
-      border: 1px solid rgba(253, 224, 71, 0.9);
-      background: linear-gradient(170deg, rgba(255, 255, 255, 0.92) 0%, rgba(254, 249, 195, 0.65) 100%);
+      border: 1px solid rgba(255, 126, 41, 0.32);
+      background: rgba(32, 37, 49, 0.92);
       border-radius: var(--radius-md);
       padding: 12px 6px;
       font-family: inherit;
@@ -933,13 +924,14 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      color: #78350f;
-      box-shadow: 0 6px 14px rgba(11, 27, 56, 0.06);
+      color: #fbbf24;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
       transition: transform 0.3s var(--spring-bounce), background 0.18s ease;
     }
 
     .star-tier-btn:active {
       transform: scale(0.94);
+      background: rgba(255, 126, 41, 0.18);
     }
 
     .star-tier-num {
@@ -957,9 +949,9 @@
       width: 100%;
       border-radius: 22px;
       overflow: hidden;
-      border: 1px solid rgba(167, 243, 208, 0.95);
-      box-shadow: 0 12px 28px rgba(11, 27, 56, 0.14);
-      background: #e7f6ee;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      background: #0d0f14;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1087,7 +1079,7 @@
           <div class="metric-head">
             <span class="metric-label">Сэкономлено</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="6" width="20" height="12" rx="3"/>
                 <circle cx="12" cy="12" r="2.5"/>
               </svg>
@@ -1101,11 +1093,11 @@
           <div class="metric-head">
             <span class="metric-label">Не выкурено</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 16h12v4H2z"/>
                 <path d="M18 16h4v4h-4z"/>
                 <path d="M19 12c0-1.5 1.5-2 1.5-3.5S19 6 19 5"/>
-                <line x1="4" y1="4" x2="20" y2="20" stroke="#dc2626"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="#f87171"/>
               </svg>
             </span>
           </div>
@@ -1117,7 +1109,7 @@
           <div class="metric-head">
             <span class="metric-label">Время на перекуры</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/>
                 <polyline points="12 7 12 12 15.5 14"/>
               </svg>
@@ -1131,7 +1123,7 @@
           <div class="metric-head">
             <span class="metric-label">До рубежа</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
                 <line x1="4" y1="22" x2="4" y2="15"/>
               </svg>
@@ -1155,9 +1147,9 @@
       <div class="actions-stack">
         <button id="shareBtn" class="glass-btn-primary" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="4"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
           </svg>
           <span>Поделиться карточкой прогресса</span>
         </button>
@@ -1238,7 +1230,7 @@
           <span class="star-tier-label">Максимум</span>
         </button>
       </div>
-      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#047857;min-height:16px;text-align:center;"></div>
+      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#34d399;min-height:16px;text-align:center;"></div>
     </div>
   </div>
 
@@ -1256,7 +1248,7 @@
         <button id="sendShareCardBtn" class="glass-btn-primary" type="button" style="padding:13px 12px;font-size:14px;">Отправить</button>
         <button id="downloadShareCardBtn" class="glass-btn-secondary" type="button" style="padding:13px 12px;font-size:14px;">Скачать PNG</button>
       </div>
-      <div id="shareCardStatus" style="font-size:12px;font-weight:700;color:var(--origin-deep);min-height:16px;text-align:center;"></div>
+      <div id="shareCardStatus" style="font-size:12px;font-weight:700;color:#fdba74;min-height:16px;text-align:center;"></div>
     </div>
   </div>
 
@@ -1330,6 +1322,8 @@
       tg.ready();
       try {
         tg.expand();
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0b0c10");
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0b0c10");
       } catch (e) {}
     }
 
@@ -1728,18 +1722,7 @@
       );
     }
 
-    // Генерация скриншота-карточки достижений в высоком разрешении (Canvas 2x)
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-    }
-
+    // Генерация скриншота-карточки достижений в тёмном стиле (Canvas 2x)
     function renderAchievementSnapshotCanvas() {
       const s = computeStats();
       const W = 1080;
@@ -1749,24 +1732,24 @@
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      // Мягкий изумрудно-мятный фон в стиле приложения
+      // Тёмный обсидиановый фон
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, "#f2fbf6");
-      bgGrad.addColorStop(0.5, "#e2f5eb");
-      bgGrad.addColorStop(1, "#d7efe4");
+      bgGrad.addColorStop(0, "#0a0b0e");
+      bgGrad.addColorStop(0.5, "#0e1016");
+      bgGrad.addColorStop(1, "#090a0d");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
       // Декоративные световые пятна
       const orb1 = ctx.createRadialGradient(180, 160, 20, 180, 160, 420);
-      orb1.addColorStop(0, "rgba(16, 185, 129, 0.28)");
+      orb1.addColorStop(0, "rgba(16, 185, 129, 0.22)");
       orb1.addColorStop(1, "rgba(16, 185, 129, 0)");
       ctx.fillStyle = orb1;
       ctx.fillRect(0, 0, W, H);
 
-      const orb2 = ctx.createRadialGradient(920, 1140, 20, 920, 1140, 460);
-      orb2.addColorStop(0, "rgba(6, 182, 212, 0.24)");
-      orb2.addColorStop(1, "rgba(6, 182, 212, 0)");
+      const orb2 = ctx.createRadialGradient(900, 1160, 20, 900, 1160, 460);
+      orb2.addColorStop(0, "rgba(244, 63, 94, 0.20)");
+      orb2.addColorStop(1, "rgba(244, 63, 94, 0)");
       ctx.fillStyle = orb2;
       ctx.fillRect(0, 0, W, H);
 
@@ -1774,25 +1757,25 @@
 
       // Верхняя плашка бренда NoSmoke
       drawRoundRect(ctx, pad, 56, 250, 66, 33);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.fillStyle = "rgba(24, 28, 38, 0.94)";
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.98)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(pad + 34, 89, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "#0ea5e9";
+      ctx.fillStyle = "#38bdf8";
       ctx.fill();
 
-      ctx.fillStyle = "#0b1422";
+      ctx.fillStyle = "#f5f7fa";
       ctx.font = "800 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText("NoSmoke", pad + 58, 90);
 
-      // Справа сверху — дата фиксации
-      ctx.fillStyle = "#3f516b";
+      // Справа сверху — подпись
+      ctx.fillStyle = "#9aa3b2";
       ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText("Счётчик свободы", W - pad, 90);
@@ -1802,35 +1785,35 @@
       const heroH = 440;
       drawRoundRect(ctx, pad, heroY, W - pad * 2, heroH, 48);
       const heroGrad = ctx.createLinearGradient(pad, heroY, pad, heroY + heroH);
-      heroGrad.addColorStop(0, "rgba(255, 255, 255, 0.90)");
-      heroGrad.addColorStop(1, "rgba(236, 253, 245, 0.72)");
+      heroGrad.addColorStop(0, "#1a1e29");
+      heroGrad.addColorStop(1, "#12151d");
       ctx.fillStyle = heroGrad;
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(167, 243, 208, 0.98)";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
       ctx.stroke();
 
       // Бейдж «ЧИСТОЕ ДЫХАНИЕ»
       const badgeW = 310;
       const badgeX = (W - badgeW) / 2;
       drawRoundRect(ctx, badgeX, heroY + 34, badgeW, 48, 24);
-      ctx.fillStyle = "rgba(209, 250, 229, 0.92)";
+      ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(110, 231, 183, 0.95)";
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.42)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#047857";
+      ctx.fillStyle = "#34d399";
       ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("ЧИСТОЕ ДЫХАНИЕ", W / 2, heroY + 59);
 
       // Заголовок и дата старта
-      ctx.fillStyle = "#0b1422";
+      ctx.fillStyle = "#f5f7fa";
       ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("Свобода от сигарет", W / 2, heroY + 130);
 
-      ctx.fillStyle = "#3f516b";
+      ctx.fillStyle = "#9aa3b2";
       ctx.font = "600 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText(s.formattedStart ? `Без сигарет с ${s.formattedStart}` : "Отсчёт запущен", W / 2, heroY + 180);
 
@@ -1852,27 +1835,27 @@
         drawRoundRect(ctx, bx, boxY, boxW, boxH, 30);
         if (item.highlight) {
           const dGrad = ctx.createLinearGradient(bx, boxY, bx, boxY + boxH);
-          dGrad.addColorStop(0, "rgba(16, 185, 129, 0.28)");
-          dGrad.addColorStop(1, "rgba(209, 250, 229, 0.88)");
+          dGrad.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+          dGrad.addColorStop(1, "rgba(16, 185, 129, 0.10)");
           ctx.fillStyle = dGrad;
           ctx.fill();
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.50)";
         } else {
-          ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+          ctx.fillStyle = "#202531";
           ctx.fill();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.98)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
         }
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        ctx.fillStyle = item.highlight ? "#065f46" : "#0b1422";
+        ctx.fillStyle = item.highlight ? "#34d399" : "#f5f7fa";
         ctx.font = item.highlight
           ? "800 54px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
           : "800 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(item.val, bx + boxW / 2, boxY + 74);
 
-        ctx.fillStyle = item.highlight ? "#047857" : "#667892";
+        ctx.fillStyle = item.highlight ? "#6ee7b7" : "#9aa3b2";
         ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(item.label, bx + boxW / 2, boxY + 132);
       });
@@ -1888,37 +1871,25 @@
           title: "Сэкономлено",
           value: s.moneyText,
           sub: "осталось в кармане",
-          bgTop: "rgba(255, 255, 255, 0.90)",
-          bgBot: "rgba(236, 253, 245, 0.72)",
-          border: "rgba(110, 231, 183, 0.92)",
-          valColor: "#065f46"
+          valColor: "#34d399"
         },
         {
           title: "Не выкурено",
           value: s.cigsText,
           sub: s.packsText,
-          bgTop: "rgba(255, 255, 255, 0.90)",
-          bgBot: "rgba(254, 243, 199, 0.68)",
-          border: "rgba(252, 211, 77, 0.92)",
-          valColor: "#92400e"
+          valColor: "#fbbf24"
         },
         {
           title: "Время на перекуры",
           value: s.savedTimeText,
           sub: "возвращено себе",
-          bgTop: "rgba(255, 255, 255, 0.90)",
-          bgBot: "rgba(224, 242, 254, 0.72)",
-          border: "rgba(125, 211, 252, 0.92)",
-          valColor: "#075985"
+          valColor: "#38bdf8"
         },
         {
           title: "До рубежа",
           value: s.milestoneText,
           sub: s.milestoneGoalText,
-          bgTop: "rgba(255, 255, 255, 0.90)",
-          bgBot: "rgba(237, 233, 254, 0.70)",
-          border: "rgba(196, 181, 253, 0.92)",
-          valColor: "#5b21b6"
+          valColor: "#c084fc"
         }
       ];
 
@@ -1930,16 +1901,16 @@
 
         drawRoundRect(ctx, cx, cy, cardW, cardH, 36);
         const mGrad = ctx.createLinearGradient(cx, cy, cx, cy + cardH);
-        mGrad.addColorStop(0, mc.bgTop);
-        mGrad.addColorStop(1, mc.bgBot);
+        mGrad.addColorStop(0, "#1a1e29");
+        mGrad.addColorStop(1, "#13161e");
         ctx.fillStyle = mGrad;
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = mc.border;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
         ctx.stroke();
 
         ctx.textAlign = "left";
-        ctx.fillStyle = "#3f516b";
+        ctx.fillStyle = "#f5f7fa";
         ctx.font = "700 25px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(mc.title, cx + 32, cy + 52);
 
@@ -1947,24 +1918,24 @@
         ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(mc.value, cx + 32, cy + 120);
 
-        ctx.fillStyle = "#667892";
+        ctx.fillStyle = "#9aa3b2";
         ctx.font = "600 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(mc.sub, cx + 32, cy + 174);
       });
 
-      // Нижний блок со ссылкой на бота-приложение
+      // Нижний блок со ссылкой в оранжево-пурпурном градиенте
       const footerY = gridY + cardH * 2 + gridGap + 30;
       const footerH = 160;
       drawRoundRect(ctx, pad, footerY, W - pad * 2, footerH, 38);
       const footGrad = ctx.createLinearGradient(pad, footerY, W - pad, footerY + footerH);
-      footGrad.addColorStop(0, "#0891b2");
-      footGrad.addColorStop(0.55, "#2563eb");
-      footGrad.addColorStop(1, "#059669");
+      footGrad.addColorStop(0, "#ff7e29");
+      footGrad.addColorStop(0.52, "#f43f5e");
+      footGrad.addColorStop(1, "#c026d3");
       ctx.fillStyle = footGrad;
       ctx.fill();
 
       ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
       ctx.font = "700 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText(`Запусти свой счётчик ${INVITE_APP_NAME} в Telegram:`, pad + 36, footerY + 56);
 
