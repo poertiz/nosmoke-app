@@ -794,6 +794,134 @@
       min-height: 20px;
     }
 
+    .stars-gift-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 92% 15%, rgba(245, 158, 11, 0.24), transparent 62%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.88) 0%, rgba(254, 249, 195, 0.56) 100%);
+      border: 1px solid rgba(253, 224, 71, 0.92);
+      box-shadow: var(--glass-elevation), var(--glass-refraction);
+      backdrop-filter: blur(26px) saturate(195%);
+      -webkit-backdrop-filter: blur(26px) saturate(195%);
+    }
+
+    .stars-gift-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .stars-gift-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #78350f;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stars-gift-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .stars-gift-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      box-shadow:
+        0 8px 18px rgba(245, 158, 11, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      transition: transform 0.32s var(--spring-bounce), box-shadow 0.2s var(--spring-press);
+    }
+
+    .stars-gift-btn:active,
+    .stars-gift-btn.is-tapped {
+      transform: scale(0.92);
+    }
+
+    .stars-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(11, 20, 34, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .stars-modal-card {
+      width: 100%;
+      max-width: 448px;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.18), transparent 58%),
+        linear-gradient(168deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 251, 247, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      border-radius: var(--radius-xl);
+      padding: 18px 16px 16px;
+      box-shadow: 0 24px 50px rgba(11, 27, 56, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stars-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .star-tier-btn {
+      border: 1px solid rgba(253, 224, 71, 0.9);
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.92) 0%, rgba(254, 249, 195, 0.65) 100%);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #78350f;
+      box-shadow: 0 6px 14px rgba(11, 27, 56, 0.06);
+      transition: transform 0.3s var(--spring-bounce), background 0.18s ease;
+    }
+
+    .star-tier-btn:active {
+      transform: scale(0.94);
+    }
+
+    .star-tier-num {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .star-tier-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -950,6 +1078,16 @@
           <div id="milestoneVal" class="metric-value">7 дн</div>
           <div id="milestoneSub" class="metric-sub">цель: 7 дней</div>
         </div>
+      </div>
+
+      <div class="stars-gift-card">
+        <div class="stars-gift-info">
+          <div class="stars-gift-title">
+            <span>Поддержать проект</span>
+          </div>
+          <div id="starsSupporterSub" class="stars-gift-sub">Развитие счётчика и новых разделов</div>
+        </div>
+        <button id="openStarsModalBtn" class="stars-gift-btn" type="button">⭐ Звёзды</button>
       </div>
 
       <div class="actions-stack">
@@ -1597,8 +1735,202 @@
       showView("dashboard", false);
     }
 
+    // Опциональный учёт входов через внешний webhook (например, Google Таблица + Apps Script)
+    const ANALYTICS_WEBHOOK_URL = "";
+
+    function trackAppOpen() {
+      if (!ANALYTICS_WEBHOOK_URL) return;
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const payload = {
+        app: "nosmoke",
+        ts: new Date().toISOString(),
+        userId: tgUser && tgUser.id ? String(tgUser.id) : "anon_" + getOrCreateAnonId(),
+        username: tgUser && tgUser.username ? tgUser.username : "",
+        firstName: tgUser && tgUser.first_name ? tgUser.first_name : "",
+        isTelegram: Boolean(tgUser && tgUser.id)
+      };
+
+      try {
+        fetch(ANALYTICS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function getOrCreateAnonId() {
+      const key = "nosmoke_anon_id_v1";
+      try {
+        const existing = localStorage.getItem(key);
+        if (existing) return existing;
+        const created = "u_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(key, created);
+        return created;
+      } catch (e) {
+        return "u_local";
+      }
+    }
+
     syncFromCloudStorage();
+    trackAppOpen();
+    // Поддержка через Telegram Stars (XTR)
+    // Заполни INVOICE_ENDPOINT_URL (например, своего бота/сервера, возвращающего { "invoiceLink": "https://t.me/$..." })
+    // или задай прямые invoice-ссылки в STARS_INVOICE_LINKS по количеству звёзд.
+    const INVOICE_ENDPOINT_URL = "";
+    const STARS_INVOICE_LINKS = {
+      15: "",
+      50: "",
+      150: ""
+    };
+    const STARS_TOTAL_KEY = "nosmoke_stars_gifted_v1";
+
+    const openStarsModalBtn = document.getElementById("openStarsModalBtn");
+    const closeStarsModalBtn = document.getElementById("closeStarsModalBtn");
+    const starsModal = document.getElementById("starsModal");
+    const starsModalStatus = document.getElementById("starsModalStatus");
+    const starsSupporterSub = document.getElementById("starsSupporterSub");
+
+    bindGlassSpring(openStarsModalBtn, "medium");
+    bindGlassSpring(closeStarsModalBtn, "light");
+
+    function getTotalGiftedStars() {
+      try {
+        return Number(localStorage.getItem(STARS_TOTAL_KEY) || "0") || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function addGiftedStars(amount) {
+      const nextTotal = getTotalGiftedStars() + amount;
+      try {
+        localStorage.setItem(STARS_TOTAL_KEY, String(nextTotal));
+      } catch (e) {}
+      refreshStarsBadge();
+    }
+
+    function refreshStarsBadge() {
+      const total = getTotalGiftedStars();
+      if (starsSupporterSub && total > 0) {
+        starsSupporterSub.textContent = `Спасибо! Уже подарено: ⭐ ${total}`;
+      }
+    }
+
+    function setStarsModalOpen(isOpen) {
+      if (!starsModal) return;
+      starsModal.classList.toggle("hidden", !isOpen);
+      if (starsModalStatus) starsModalStatus.textContent = "";
+    }
+
+    async function resolveInvoiceLink(starsAmount) {
+      if (STARS_INVOICE_LINKS[starsAmount]) {
+        return STARS_INVOICE_LINKS[starsAmount];
+      }
+      if (!INVOICE_ENDPOINT_URL) return "";
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const resp = await fetch(INVOICE_ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stars: starsAmount,
+          currency: "XTR",
+          userId: tgUser && tgUser.id ? tgUser.id : null,
+          username: tgUser && tgUser.username ? tgUser.username : ""
+        })
+      });
+      if (!resp.ok) throw new Error("Invoice request failed");
+      const data = await resp.json();
+      return data && data.invoiceLink ? data.invoiceLink : "";
+    }
+
+    async function handleGiftStars(starsAmount) {
+      triggerHaptic("medium");
+      if (starsModalStatus) starsModalStatus.textContent = "Готовим счёт в звёздах...";
+
+      try {
+        const invoiceLink = await resolveInvoiceLink(starsAmount);
+        if (!invoiceLink) {
+          if (starsModalStatus) {
+            starsModalStatus.textContent =
+              "Подключи бота (createInvoiceLink с XTR) и вставь ссылку в STARS_INVOICE_LINKS или INVOICE_ENDPOINT_URL.";
+          }
+          return;
+        }
+
+        if (tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(invoiceLink, (status) => {
+            if (status === "paid") {
+              addGiftedStars(starsAmount);
+              triggerHaptic("success");
+              setStarsModalOpen(false);
+              showToast(`Спасибо за ⭐ ${starsAmount}! Звёзды отправлены`);
+            } else if (status === "cancelled") {
+              if (starsModalStatus) starsModalStatus.textContent = "Оплата отменена.";
+            } else if (starsModalStatus) {
+              starsModalStatus.textContent = "Статус оплаты: " + status;
+            }
+          });
+        } else if (starsModalStatus) {
+          starsModalStatus.textContent = "Открой приложение внутри Telegram, чтобы оплатить звёздами.";
+        }
+      } catch (err) {
+        if (starsModalStatus) {
+          starsModalStatus.textContent = "Не удалось открыть счёт. Проверь ссылку бота/сервера.";
+        }
+      }
+    }
+
+    if (openStarsModalBtn) {
+      openStarsModalBtn.addEventListener("click", () => setStarsModalOpen(true));
+    }
+    if (closeStarsModalBtn) {
+      closeStarsModalBtn.addEventListener("click", () => setStarsModalOpen(false));
+    }
+    if (starsModal) {
+      starsModal.addEventListener("click", (e) => {
+        if (e.target === starsModal) setStarsModalOpen(false);
+      });
+    }
+    document.querySelectorAll(".star-tier-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const amount = Number(btn.getAttribute("data-stars") || "15");
+        handleGiftStars(amount);
+      });
+    });
+
+    refreshStarsBadge();
+
     startAutoQuotes();
   </script>
+  <!-- Модальное окно выбора количества звёзд -->
+  <div id="starsModal" class="stars-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
+    <div class="stars-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="starsModalTitle" style="margin:0;font-size:17px;font-weight:800;">Поддержать проект</h2>
+        <button id="closeStarsModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;line-height:1.4;color:var(--text-secondary);">
+        Выберите сумму в Telegram Stars. Оплата проходит через встроенное окно Telegram.
+      </p>
+      <div class="stars-tiers">
+        <button type="button" class="star-tier-btn" data-stars="15">
+          <span class="star-tier-num">15 ⭐</span>
+          <span class="star-tier-label">Минимум</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="50">
+          <span class="star-tier-num">50 ⭐</span>
+          <span class="star-tier-label">Стандарт</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="150">
+          <span class="star-tier-num">150 ⭐</span>
+          <span class="star-tier-label">Максимум</span>
+        </button>
+      </div>
+      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#047857;min-height:16px;text-align:center;"></div>
+    </div>
+  </div>
+
 </body>
-</html>
