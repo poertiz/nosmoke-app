@@ -2051,7 +2051,7 @@
       }
 
       if (tg && typeof tg.openTelegramLink === "function") {
-        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}! Заходи в ${INVITE_APP_NAME}:`)}`;
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}! Запусти свой счётчик в ${INVITE_APP_NAME}:`)}`;
         tg.openTelegramLink(tgShareUrl);
         if (statusEl) statusEl.textContent = "Карточка сохранена, открыто окно отправки в Telegram.";
       } else if (statusEl) {
