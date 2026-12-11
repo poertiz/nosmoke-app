@@ -179,6 +179,31 @@
       box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
     }
 
+
+    .top-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .users-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(209, 250, 229, 0.68) 100%);
+      border: 1px solid rgba(167, 243, 208, 0.96);
+      box-shadow: 0 8px 18px rgba(11, 27, 56, 0.07), var(--glass-refraction);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #065f46;
+      white-space: nowrap;
+    }
+
     .glass-btn {
       position: relative;
       overflow: hidden;
@@ -971,7 +996,13 @@
         <span class="brand-dot"></span>
         <span>NoSmoke</span>
       </div>
-      <button id="toggleViewBtn" class="glass-btn" type="button">Настройки</button>
+      <div class="top-right-group">
+        <div id="globalUsersPill" class="users-count-pill" title="Уникальные пользователи">
+          <span>👥</span>
+          <span id="globalUsersCount">—</span>
+        </div>
+        <button id="toggleViewBtn" class="glass-btn" type="button">Настройки</button>
+      </div>
     </header>
 
     <!-- Главный экран счётчика -->
@@ -2179,29 +2210,32 @@
       showView("dashboard", false);
     }
 
-    // Опциональный учёт входов через внешний webhook
-    const ANALYTICS_WEBHOOK_URL = "";
+    // Счётчик уникальных пользователей через Google Apps Script Web App
+    const ANALYTICS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbvr2bc-tkUCa7EX--SrhpBHw_HtWiucGRTto9nokda-TgcCb0y2JuJ3BgakYQR15kqxtQ";
+    const USERS_COUNT_CACHE_KEY = "nosmoke_global_users_v1";
 
-    function trackAppOpen() {
-      if (!ANALYTICS_WEBHOOK_URL) return;
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-      const payload = {
-        app: "nosmoke",
-        ts: new Date().toISOString(),
-        userId: tgUser && tgUser.id ? String(tgUser.id) : "anon_" + getOrCreateAnonId(),
-        username: tgUser && tgUser.username ? tgUser.username : "",
-        firstName: tgUser && tgUser.first_name ? tgUser.first_name : "",
-        isTelegram: Boolean(tgUser && tgUser.id)
-      };
-
+    function renderCachedUsersCount() {
+      const el = document.getElementById("globalUsersCount");
+      if (!el) return;
       try {
-        fetch(ANALYTICS_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        }).catch(() => {});
+        const cached = localStorage.getItem(USERS_COUNT_CACHE_KEY);
+        if (cached !== null && Number.isFinite(Number(cached))) {
+          el.textContent = Number(cached).toLocaleString("ru-RU");
+        }
       } catch (e) {}
+    }
+
+    function setGlobalUsersCount(count) {
+      const el = document.getElementById("globalUsersCount");
+      const num = Number(count);
+      if (!Number.isFinite(num) || num < 0) return;
+      const rounded = Math.floor(num);
+      try {
+        localStorage.setItem(USERS_COUNT_CACHE_KEY, String(rounded));
+      } catch (e) {}
+      if (el) {
+        el.textContent = rounded.toLocaleString("ru-RU");
+      }
     }
 
     function getOrCreateAnonId() {
@@ -2215,6 +2249,25 @@
       } catch (e) {
         return "u_local";
       }
+    }
+
+    async function trackAppOpen() {
+      renderCachedUsersCount();
+      if (!ANALYTICS_WEBHOOK_URL) return;
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const uid = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateAnonId();
+
+      try {
+        const sep = ANALYTICS_WEBHOOK_URL.indexOf("?") === -1 ? "?" : "&";
+        const endpoint = `${ANALYTICS_WEBHOOK_URL}${sep}uid=${encodeURIComponent(uid)}`;
+        const resp = await fetch(endpoint, { method: "GET" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && typeof data.count !== "undefined") {
+          setGlobalUsersCount(data.count);
+        }
+      } catch (e) {}
     }
 
     syncFromCloudStorage();
