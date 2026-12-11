@@ -1232,8 +1232,9 @@
   <script>
     const STORAGE_KEY = "nosmoke_settings_v4";
     const ONBOARDED_KEY = "nosmoke_onboarded_v2";
-    const BOT_APP_LINK = "https://t.me/MyMoneyNoSmokeBot";
-    const BOT_APP_HANDLE = "@MyMoneyNoSmokeBot";
+    const BOT_APP_LINK = "https://t.me/NoSmokeBot";
+    const BOT_APP_HANDLE = "@NoSmokeBot";
+    const INVITE_APP_NAME = "NoSmoke";
 
     const QUOTES = [
       { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
@@ -1934,11 +1935,11 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
       ctx.font = "700 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText("Запусти свой счётчик в Telegram:", pad + 36, footerY + 56);
+      ctx.fillText(`Запусти свой счётчик ${INVITE_APP_NAME} в Telegram:`, pad + 36, footerY + 56);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(`${BOT_APP_HANDLE}  •  t.me/MyMoneyNoSmokeBot`, pad + 36, footerY + 108);
+      ctx.fillText(`${INVITE_APP_NAME}  •  ${BOT_APP_HANDLE}  •  t.me/NoSmokeBot`, pad + 36, footerY + 108);
 
       return canvas;
     }
@@ -1986,8 +1987,8 @@
     async function handleSendShareCard() {
       const statusEl = document.getElementById("shareCardStatus");
       const s = computeStats();
-      const caption = `Мой прогресс в NoSmoke: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.
-Попробовать: ${BOT_APP_LINK}`;
+      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.
+Присоединяйся к ${INVITE_APP_NAME}: ${BOT_APP_LINK}`;
 
       try {
         let blob = latestShareBlob;
@@ -2019,7 +2020,7 @@
       }
 
       if (tg && typeof tg.openTelegramLink === "function") {
-        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в NoSmoke: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}!`)}`;
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}! Заходи в ${INVITE_APP_NAME}:`)}`;
         tg.openTelegramLink(tgShareUrl);
         if (statusEl) statusEl.textContent = "Карточка сохранена, открыто окно отправки в Telegram.";
       } else if (statusEl) {
