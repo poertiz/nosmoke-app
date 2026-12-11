@@ -984,6 +984,63 @@
       gap: 9px;
     }
 
+    .author-footer {
+      margin-top: 2px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(20, 24, 33, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .author-footer-text {
+      line-height: 1.35;
+    }
+
+    .author-footer-name {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .author-link-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 35, 47, 0.9);
+      color: #c084fc;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.28s var(--spring-bounce), background 0.18s ease;
+    }
+
+    .author-link-btn:active {
+      transform: scale(0.94);
+    }
+
+    .author-contact-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 19, 26, 0.9);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .author-contact-value {
+      color: var(--text-primary);
+      font-weight: 800;
+      user-select: all;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1169,6 +1226,13 @@
         </button>
         <div id="toastText" class="status-toast"></div>
       </div>
+
+      <footer class="author-footer" aria-label="Об авторе приложения">
+        <div class="author-footer-text">
+          Создано с душой • <span id="authorFooterName" class="author-footer-name">Автор NoSmoke</span>
+        </div>
+        <button id="openAuthorModalBtn" class="author-link-btn" type="button">Об авторе</button>
+      </footer>
     </section>
 
     <!-- Экран настроек / первичного старта -->
@@ -1219,6 +1283,23 @@
       </form>
     </section>
   </main>
+
+  <!-- Модальное окно «Об авторе» -->
+  <div id="authorModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="authorModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="authorModalTitle" style="margin:0;font-size:17px;font-weight:800;">Об авторе проекта</h2>
+        <button id="closeAuthorModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <p id="authorModalBio" style="margin:0;font-size:13px;line-height:1.48;color:var(--text-secondary);">
+        NoSmoke создан на личном опыте отказа от сигарет — чтобы каждый день и каждый сэкономленный рубль были перед глазами.
+      </p>
+      <div id="authorContactContainer" class="author-contact-box hidden">
+        <div>Связь / Telegram: <span id="authorContactValue" class="author-contact-value"></span></div>
+      </div>
+      <button id="openAuthorContactBtn" class="glass-btn-secondary hidden" type="button">Написать автору</button>
+    </div>
+  </div>
 
   <!-- Модальное окно выбора количества звёзд -->
   <div id="starsModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
@@ -1272,6 +1353,14 @@
     const BOT_APP_LINK = "https://t.me/nosmokeapp";
     const BOT_APP_HANDLE = "@nosmokeapp";
     const INVITE_APP_NAME = "NoSmoke";
+
+    // Укажи своё имя/ник и при желании ссылку/контакт для связи (например, "@your_username" или "https://t.me/your_username")
+    const AUTHOR_INFO = {
+      name: "",
+      handle: "",
+      url: "",
+      bio: "NoSmoke создан на личном опыте отказа от сигарет — чтобы каждый день и каждый сэкономленный рубль были перед глазами."
+    };
 
     const QUOTES = [
       { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
@@ -1977,7 +2066,10 @@
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(`${INVITE_APP_NAME}  •  ${BOT_APP_HANDLE}  •  t.me/nosmokeapp`, pad + 36, footerY + 108);
+      const authorPart = AUTHOR_INFO.name
+        ? `  •  автор: ${AUTHOR_INFO.name}${AUTHOR_INFO.handle ? ` (${AUTHOR_INFO.handle})` : ""}`
+        : (AUTHOR_INFO.handle ? `  •  ${AUTHOR_INFO.handle}` : "");
+      ctx.fillText(`${INVITE_APP_NAME}  •  ${BOT_APP_HANDLE}${authorPart}`, pad + 36, footerY + 108);
 
       return canvas;
     }
@@ -2025,7 +2117,11 @@
     async function handleSendShareCard() {
       const statusEl = document.getElementById("shareCardStatus");
       const s = computeStats();
-      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.
+      const authorCredit = AUTHOR_INFO.name || AUTHOR_INFO.handle
+        ? `
+Автор приложения: ${[AUTHOR_INFO.name, AUTHOR_INFO.handle].filter(Boolean).join(" ")}`
+        : "";
+      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.${authorCredit}
 Присоединяйся к ${INVITE_APP_NAME}: ${BOT_APP_LINK}`;
 
       try {
@@ -2451,6 +2547,75 @@
       refreshStarsBadge();
     }
 
+    function applyAuthorInfo() {
+      const footerNameEl = document.getElementById("authorFooterName");
+      const bioEl = document.getElementById("authorModalBio");
+      const contactBox = document.getElementById("authorContactContainer");
+      const contactVal = document.getElementById("authorContactValue");
+      const contactBtn = document.getElementById("openAuthorContactBtn");
+
+      const displayAuthor = AUTHOR_INFO.name || AUTHOR_INFO.handle || "Автор NoSmoke";
+      if (footerNameEl) footerNameEl.textContent = displayAuthor;
+      if (bioEl && AUTHOR_INFO.bio) bioEl.textContent = AUTHOR_INFO.bio;
+
+      const contactText = [AUTHOR_INFO.name, AUTHOR_INFO.handle, AUTHOR_INFO.url].filter(Boolean).join(" • ");
+      if (contactBox && contactVal && contactText) {
+        contactVal.textContent = contactText;
+        contactBox.classList.remove("hidden");
+      }
+
+      const linkTarget = AUTHOR_INFO.url
+        ? AUTHOR_INFO.url
+        : (AUTHOR_INFO.handle && AUTHOR_INFO.handle.startsWith("@")
+            ? `https://t.me/${AUTHOR_INFO.handle.slice(1)}`
+            : "");
+
+      if (contactBtn && linkTarget) {
+        contactBtn.classList.remove("hidden");
+        bindGlassSpring(contactBtn, "light");
+        contactBtn.addEventListener("click", () => {
+          if (tg && typeof tg.openTelegramLink === "function" && linkTarget.includes("t.me/")) {
+            tg.openTelegramLink(linkTarget);
+          } else if (tg && typeof tg.openLink === "function") {
+            tg.openLink(linkTarget);
+          } else {
+            window.open(linkTarget, "_blank", "noopener,noreferrer");
+          }
+        });
+      }
+    }
+
+    const openAuthorModalBtn = document.getElementById("openAuthorModalBtn");
+    const closeAuthorModalBtn = document.getElementById("closeAuthorModalBtn");
+    const authorModal = document.getElementById("authorModal");
+
+    bindGlassSpring(openAuthorModalBtn, "light");
+    bindGlassSpring(closeAuthorModalBtn, "light");
+
+    if (openAuthorModalBtn && authorModal) {
+      openAuthorModalBtn.addEventListener("click", () => {
+        authorModal.classList.remove("hidden");
+        authorModal.style.display = "flex";
+        triggerHaptic("light");
+      });
+    }
+    if (closeAuthorModalBtn && authorModal) {
+      closeAuthorModalBtn.addEventListener("click", () => {
+        authorModal.classList.add("hidden");
+        authorModal.style.display = "none";
+        triggerHaptic("light");
+      });
+    }
+    if (authorModal) {
+      authorModal.addEventListener("click", (e) => {
+        if (e.target === authorModal) {
+          authorModal.classList.add("hidden");
+          authorModal.style.display = "none";
+        }
+      });
+    }
+
+    applyAuthorInfo();
     startAutoQuotes();
   </script>
 </body>
