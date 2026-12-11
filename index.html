@@ -75,7 +75,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.14'%3E  %3C!-- Лёгкие (левая и правая доля + трахея) --%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3C!-- Листок / свежий побег --%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3C!-- Пульс / кардиолиния --%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3C!-- Воздушные волны / глубокий вдох --%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3C!-- Щит чистоты / защита --%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3C!-- Маленький листок внизу по центру --%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.14'%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 180px 180px;
       background-repeat: repeat;
       opacity: 0.9;
@@ -404,7 +404,7 @@
       color: var(--text-muted);
     }
 
-    /* Нижняя плашка-слайдер цитат в стиле галереи Origin / Vivo */
+    /* Плашка-слайдер цитат */
     .mid-quote-strip {
       width: 100%;
       margin: 2px auto 0;
@@ -857,32 +857,38 @@
       transform: scale(0.92);
     }
 
-    .stars-modal-backdrop {
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(11, 20, 34, 0.36);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      z-index: 9999;
+      background: rgba(11, 20, 34, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       padding: 16px;
     }
 
-    .stars-modal-card {
+    .modal-card {
       width: 100%;
       max-width: 448px;
       background:
-        radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.18), transparent 58%),
-        linear-gradient(168deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 251, 247, 0.94) 100%);
+        radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.16), transparent 58%),
+        linear-gradient(168deg, rgba(255, 255, 255, 0.97) 0%, rgba(244, 251, 247, 0.95) 100%);
       border: 1px solid rgba(255, 255, 255, 0.98);
       border-radius: var(--radius-xl);
       padding: 18px 16px 16px;
-      box-shadow: 0 24px 50px rgba(11, 27, 56, 0.22);
+      box-shadow: 0 24px 50px rgba(11, 27, 56, 0.24);
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .stars-modal-card {
+      background:
+        radial-gradient(circle at 88% 10%, rgba(245, 158, 11, 0.18), transparent 58%),
+        linear-gradient(168deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 251, 247, 0.94) 100%);
     }
 
     .stars-tiers {
@@ -920,6 +926,31 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--text-secondary);
+    }
+
+    .share-preview-wrap {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(167, 243, 208, 0.95);
+      box-shadow: 0 12px 28px rgba(11, 27, 56, 0.14);
+      background: #e7f6ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .share-preview-img {
+      display: block;
+      width: 100%;
+      max-height: 54vh;
+      object-fit: contain;
+    }
+
+    .share-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
     }
 
     .hidden {
@@ -977,7 +1008,7 @@
         </div>
       </div>
 
-      <!-- Плашка-слайдер цитат между таймером и метриками: свайп влево/вправо, стрелки и шкала позиции -->
+      <!-- Плашка-слайдер цитат между таймером и метриками -->
       <div id="midQuoteStrip" class="mid-quote-strip" style="width: 94%; margin: 0 auto;" aria-label="Перелистывание мыслей">
         <div class="quote-slider-top">
           <div class="mid-quote-meta">
@@ -1091,7 +1122,14 @@
       </div>
 
       <div class="actions-stack">
-        <button id="shareBtn" class="glass-btn-primary" type="button">Поделиться прогрессом</button>
+        <button id="shareBtn" class="glass-btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Поделиться карточкой прогресса</span>
+        </button>
         <div id="toastText" class="status-toast"></div>
       </div>
     </section>
@@ -1145,9 +1183,57 @@
     </section>
   </main>
 
+  <!-- Модальное окно выбора количества звёзд -->
+  <div id="starsModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
+    <div class="modal-card stars-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="starsModalTitle" style="margin:0;font-size:17px;font-weight:800;">Поддержать проект</h2>
+        <button id="closeStarsModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;line-height:1.4;color:var(--text-secondary);">
+        Выберите сумму в Telegram Stars. Оплата проходит через встроенное окно Telegram.
+      </p>
+      <div class="stars-tiers">
+        <button type="button" class="star-tier-btn" data-stars="15">
+          <span class="star-tier-num">15 ⭐</span>
+          <span class="star-tier-label">Минимум</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="50">
+          <span class="star-tier-num">50 ⭐</span>
+          <span class="star-tier-label">Стандарт</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="150">
+          <span class="star-tier-num">150 ⭐</span>
+          <span class="star-tier-label">Максимум</span>
+        </button>
+      </div>
+      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#047857;min-height:16px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно карточки-скриншота достижений -->
+  <div id="shareCardModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="shareCardModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="shareCardModalTitle" style="margin:0;font-size:17px;font-weight:800;">Карточка достижений</h2>
+        <button id="closeShareCardModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <div class="share-preview-wrap">
+        <img id="shareCardPreviewImg" class="share-preview-img" alt="Скриншот достижений NoSmoke" />
+      </div>
+      <div class="share-actions-row">
+        <button id="sendShareCardBtn" class="glass-btn-primary" type="button" style="padding:13px 12px;font-size:14px;">Отправить</button>
+        <button id="downloadShareCardBtn" class="glass-btn-secondary" type="button" style="padding:13px 12px;font-size:14px;">Скачать PNG</button>
+      </div>
+      <div id="shareCardStatus" style="font-size:12px;font-weight:700;color:var(--origin-deep);min-height:16px;text-align:center;"></div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "nosmoke_settings_v4";
     const ONBOARDED_KEY = "nosmoke_onboarded_v2";
+    const BOT_APP_LINK = "https://t.me/MyMoneyNoSmokeBot";
+    const BOT_APP_HANDLE = "@MyMoneyNoSmokeBot";
 
     const QUOTES = [
       { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
@@ -1448,10 +1534,10 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         toastText.textContent = "";
-      }, 2600);
+      }, 2800);
     }
 
-    function updateCounter() {
+    function computeStats() {
       const startMs = new Date(settings.quitAt).getTime();
       const nowMs = Date.now();
       const diffSec = Number.isFinite(startMs) ? Math.max(0, Math.floor((nowMs - startMs) / 1000)) : 0;
@@ -1461,48 +1547,63 @@
       const mins = Math.floor((diffSec % 3600) / 60);
       const secs = diffSec % 60;
 
-      document.getElementById("daysVal").textContent = String(days);
-      document.getElementById("hoursVal").textContent = String(hours).padStart(2, "0");
-      document.getElementById("minsVal").textContent = String(mins).padStart(2, "0");
-      document.getElementById("secsVal").textContent = String(secs).padStart(2, "0");
-
       const elapsedDays = diffSec / 86400;
       const cigsAvoided = elapsedDays * settings.cigsPerDay;
       const packsAvoided = cigsAvoided / Math.max(1, settings.cigsInPack);
       const moneySaved = packsAvoided * settings.packPrice;
       const savedMinutes = cigsAvoided * settings.minsPerCig;
 
-      document.getElementById("moneyVal").textContent = `${Math.floor(moneySaved).toLocaleString("ru-RU")} ₽`;
-      document.getElementById("cigsVal").textContent = Math.floor(cigsAvoided).toLocaleString("ru-RU");
-      document.getElementById("packsSub").textContent = `${packsAvoided.toFixed(1)} пачек`;
-
-      if (savedMinutes < 60) {
-        document.getElementById("savedTimeVal").textContent = `${Math.floor(savedMinutes)} мин`;
-      } else {
-        document.getElementById("savedTimeVal").textContent = `${(savedMinutes / 60).toFixed(1)} ч`;
-      }
-
       const milestones = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730];
       let nextGoal = milestones.find((m) => diffSec < m * 86400);
       if (!nextGoal) {
-        const currentYearGoal = (Math.floor(days / 365) + 1) * 365;
-        nextGoal = currentYearGoal;
+        nextGoal = (Math.floor(days / 365) + 1) * 365;
       }
       const remainingSec = Math.max(0, nextGoal * 86400 - diffSec);
       const remDays = Math.ceil(remainingSec / 86400);
-      document.getElementById("milestoneVal").textContent = `${remDays} дн`;
-      document.getElementById("milestoneSub").textContent = `цель: ${nextGoal} дн`;
 
+      let formattedStart = "";
       if (Number.isFinite(startMs)) {
-        const dt = new Date(startMs);
-        const formatted = dt.toLocaleString("ru-RU", {
+        formattedStart = new Date(startMs).toLocaleString("ru-RU", {
           day: "2-digit",
           month: "2-digit",
           year: "numeric",
           hour: "2-digit",
           minute: "2-digit"
         });
-        document.getElementById("startDateText").textContent = `Без сигарет с ${formatted}`;
+      }
+
+      return {
+        days,
+        hours,
+        mins,
+        secs,
+        moneyText: `${Math.floor(moneySaved).toLocaleString("ru-RU")} ₽`,
+        cigsText: Math.floor(cigsAvoided).toLocaleString("ru-RU"),
+        packsText: `${packsAvoided.toFixed(1)} пачек`,
+        savedTimeText: savedMinutes < 60 ? `${Math.floor(savedMinutes)} мин` : `${(savedMinutes / 60).toFixed(1)} ч`,
+        milestoneText: `${remDays} дн`,
+        milestoneGoalText: `цель: ${nextGoal} дн`,
+        formattedStart
+      };
+    }
+
+    function updateCounter() {
+      const s = computeStats();
+
+      document.getElementById("daysVal").textContent = String(s.days);
+      document.getElementById("hoursVal").textContent = String(s.hours).padStart(2, "0");
+      document.getElementById("minsVal").textContent = String(s.mins).padStart(2, "0");
+      document.getElementById("secsVal").textContent = String(s.secs).padStart(2, "0");
+
+      document.getElementById("moneyVal").textContent = s.moneyText;
+      document.getElementById("cigsVal").textContent = s.cigsText;
+      document.getElementById("packsSub").textContent = s.packsText;
+      document.getElementById("savedTimeVal").textContent = s.savedTimeText;
+      document.getElementById("milestoneVal").textContent = s.milestoneText;
+      document.getElementById("milestoneSub").textContent = s.milestoneGoalText;
+
+      if (s.formattedStart) {
+        document.getElementById("startDateText").textContent = `Без сигарет с ${s.formattedStart}`;
       }
     }
 
@@ -1595,30 +1696,372 @@
       );
     }
 
-    shareBtn.addEventListener("click", async () => {
-      const daysText = document.getElementById("daysVal").textContent;
-      const moneyText = document.getElementById("moneyVal").textContent;
-      const cigsText = document.getElementById("cigsVal").textContent;
-      const text = `Я уже ${daysText} дн. без сигарет: не выкурено ${cigsText} шт., сэкономлено ${moneyText}.`;
+    // Генерация скриншота-карточки достижений в высоком разрешении (Canvas 2x)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
 
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try {
-          await navigator.clipboard.writeText(text);
-          triggerHaptic("success");
-          showToast("Прогресс скопирован в буфер обмена");
-          return;
-        } catch (err) {}
+    function renderAchievementSnapshotCanvas() {
+      const s = computeStats();
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Мягкий изумрудно-мятный фон в стиле приложения
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#f2fbf6");
+      bgGrad.addColorStop(0.5, "#e2f5eb");
+      bgGrad.addColorStop(1, "#d7efe4");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Декоративные световые пятна
+      const orb1 = ctx.createRadialGradient(180, 160, 20, 180, 160, 420);
+      orb1.addColorStop(0, "rgba(16, 185, 129, 0.28)");
+      orb1.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, W, H);
+
+      const orb2 = ctx.createRadialGradient(920, 1140, 20, 920, 1140, 460);
+      orb2.addColorStop(0, "rgba(6, 182, 212, 0.24)");
+      orb2.addColorStop(1, "rgba(6, 182, 212, 0)");
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 64;
+
+      // Верхняя плашка бренда NoSmoke
+      drawRoundRect(ctx, pad, 56, 250, 66, 33);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.98)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(pad + 34, 89, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fill();
+
+      ctx.fillStyle = "#0b1422";
+      ctx.font = "800 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("NoSmoke", pad + 58, 90);
+
+      // Справа сверху — дата фиксации
+      ctx.fillStyle = "#3f516b";
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Счётчик свободы", W - pad, 90);
+
+      // Главная Hero-карточка
+      const heroY = 152;
+      const heroH = 440;
+      drawRoundRect(ctx, pad, heroY, W - pad * 2, heroH, 48);
+      const heroGrad = ctx.createLinearGradient(pad, heroY, pad, heroY + heroH);
+      heroGrad.addColorStop(0, "rgba(255, 255, 255, 0.90)");
+      heroGrad.addColorStop(1, "rgba(236, 253, 245, 0.72)");
+      ctx.fillStyle = heroGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(167, 243, 208, 0.98)";
+      ctx.stroke();
+
+      // Бейдж «ЧИСТОЕ ДЫХАНИЕ»
+      const badgeW = 310;
+      const badgeX = (W - badgeW) / 2;
+      drawRoundRect(ctx, badgeX, heroY + 34, badgeW, 48, 24);
+      ctx.fillStyle = "rgba(209, 250, 229, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(110, 231, 183, 0.95)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#047857";
+      ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ЧИСТОЕ ДЫХАНИЕ", W / 2, heroY + 59);
+
+      // Заголовок и дата старта
+      ctx.fillStyle = "#0b1422";
+      ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("Свобода от сигарет", W / 2, heroY + 130);
+
+      ctx.fillStyle = "#3f516b";
+      ctx.font = "600 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(s.formattedStart ? `Без сигарет с ${s.formattedStart}` : "Отсчёт запущен", W / 2, heroY + 180);
+
+      // 4 блока таймера (Дни, Часы, Минуты, Секунды)
+      const boxGap = 20;
+      const innerPad = 36;
+      const boxW = (W - pad * 2 - innerPad * 2 - boxGap * 3) / 4;
+      const boxH = 176;
+      const boxY = heroY + 224;
+      const timerItems = [
+        { val: String(s.days), label: "дней", highlight: true },
+        { val: String(s.hours).padStart(2, "0"), label: "часов", highlight: false },
+        { val: String(s.mins).padStart(2, "0"), label: "минут", highlight: false },
+        { val: String(s.secs).padStart(2, "0"), label: "секунд", highlight: false }
+      ];
+
+      timerItems.forEach((item, i) => {
+        const bx = pad + innerPad + i * (boxW + boxGap);
+        drawRoundRect(ctx, bx, boxY, boxW, boxH, 30);
+        if (item.highlight) {
+          const dGrad = ctx.createLinearGradient(bx, boxY, bx, boxY + boxH);
+          dGrad.addColorStop(0, "rgba(16, 185, 129, 0.28)");
+          dGrad.addColorStop(1, "rgba(209, 250, 229, 0.88)");
+          ctx.fillStyle = dGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.98)";
+        }
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = item.highlight ? "#065f46" : "#0b1422";
+        ctx.font = item.highlight
+          ? "800 54px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          : "800 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.val, bx + boxW / 2, boxY + 74);
+
+        ctx.fillStyle = item.highlight ? "#047857" : "#667892";
+        ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(item.label, bx + boxW / 2, boxY + 132);
+      });
+
+      // Сетка 2x2 главных достижений
+      const gridY = heroY + heroH + 28;
+      const gridGap = 24;
+      const cardW = (W - pad * 2 - gridGap) / 2;
+      const cardH = 220;
+
+      const metricCards = [
+        {
+          title: "Сэкономлено",
+          value: s.moneyText,
+          sub: "осталось в кармане",
+          bgTop: "rgba(255, 255, 255, 0.90)",
+          bgBot: "rgba(236, 253, 245, 0.72)",
+          border: "rgba(110, 231, 183, 0.92)",
+          valColor: "#065f46"
+        },
+        {
+          title: "Не выкурено",
+          value: s.cigsText,
+          sub: s.packsText,
+          bgTop: "rgba(255, 255, 255, 0.90)",
+          bgBot: "rgba(254, 243, 199, 0.68)",
+          border: "rgba(252, 211, 77, 0.92)",
+          valColor: "#92400e"
+        },
+        {
+          title: "Время на перекуры",
+          value: s.savedTimeText,
+          sub: "возвращено себе",
+          bgTop: "rgba(255, 255, 255, 0.90)",
+          bgBot: "rgba(224, 242, 254, 0.72)",
+          border: "rgba(125, 211, 252, 0.92)",
+          valColor: "#075985"
+        },
+        {
+          title: "До рубежа",
+          value: s.milestoneText,
+          sub: s.milestoneGoalText,
+          bgTop: "rgba(255, 255, 255, 0.90)",
+          bgBot: "rgba(237, 233, 254, 0.70)",
+          border: "rgba(196, 181, 253, 0.92)",
+          valColor: "#5b21b6"
+        }
+      ];
+
+      metricCards.forEach((mc, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = pad + col * (cardW + gridGap);
+        const cy = gridY + row * (cardH + gridGap);
+
+        drawRoundRect(ctx, cx, cy, cardW, cardH, 36);
+        const mGrad = ctx.createLinearGradient(cx, cy, cx, cy + cardH);
+        mGrad.addColorStop(0, mc.bgTop);
+        mGrad.addColorStop(1, mc.bgBot);
+        ctx.fillStyle = mGrad;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = mc.border;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#3f516b";
+        ctx.font = "700 25px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.title, cx + 32, cy + 52);
+
+        ctx.fillStyle = mc.valColor;
+        ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.value, cx + 32, cy + 120);
+
+        ctx.fillStyle = "#667892";
+        ctx.font = "600 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.sub, cx + 32, cy + 174);
+      });
+
+      // Нижний блок со ссылкой на бота-приложение
+      const footerY = gridY + cardH * 2 + gridGap + 30;
+      const footerH = 160;
+      drawRoundRect(ctx, pad, footerY, W - pad * 2, footerH, 38);
+      const footGrad = ctx.createLinearGradient(pad, footerY, W - pad, footerY + footerH);
+      footGrad.addColorStop(0, "#0891b2");
+      footGrad.addColorStop(0.55, "#2563eb");
+      footGrad.addColorStop(1, "#059669");
+      ctx.fillStyle = footGrad;
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.font = "700 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("Запусти свой счётчик в Telegram:", pad + 36, footerY + 56);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(`${BOT_APP_HANDLE}  •  t.me/MyMoneyNoSmokeBot`, pad + 36, footerY + 108);
+
+      return canvas;
+    }
+
+    let latestShareDataUrl = "";
+    let latestShareBlob = null;
+
+    function openShareCardModal() {
+      const modal = document.getElementById("shareCardModal");
+      const img = document.getElementById("shareCardPreviewImg");
+      const statusEl = document.getElementById("shareCardStatus");
+      if (!modal || !img) return;
+
+      const canvas = renderAchievementSnapshotCanvas();
+      latestShareDataUrl = canvas.toDataURL("image/png");
+      img.src = latestShareDataUrl;
+      if (statusEl) statusEl.textContent = "";
+
+      canvas.toBlob((blob) => {
+        latestShareBlob = blob;
+      }, "image/png");
+
+      modal.classList.remove("hidden");
+      modal.style.display = "flex";
+      triggerHaptic("medium");
+    }
+
+    function closeShareCardModal() {
+      const modal = document.getElementById("shareCardModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+      triggerHaptic("light");
+    }
+
+    function downloadPngFallback(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function handleSendShareCard() {
+      const statusEl = document.getElementById("shareCardStatus");
+      const s = computeStats();
+      const caption = `Мой прогресс в NoSmoke: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.
+Попробовать: ${BOT_APP_LINK}`;
+
+      try {
+        let blob = latestShareBlob;
+        if (!blob && latestShareDataUrl) {
+          const res = await fetch(latestShareDataUrl);
+          blob = await res.blob();
+        }
+
+        if (blob && navigator.share) {
+          const file = new File([blob], `nosmoke-${s.days}d.png`, { type: "image/png" });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: "NoSmoke — Мои достижения",
+              text: caption,
+              files: [file]
+            });
+            triggerHaptic("success");
+            if (statusEl) statusEl.textContent = "Карточка отправлена!";
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
       }
 
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "NoSmoke", text });
-          return;
-        } catch (err) {}
+      // Если системный шаринг файлов в WebView недоступен — сохраняем PNG и открываем шеринг со ссылкой на бота
+      if (latestShareDataUrl) {
+        downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
       }
 
-      showToast(text);
+      if (tg && typeof tg.openTelegramLink === "function") {
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в NoSmoke: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}!`)}`;
+        tg.openTelegramLink(tgShareUrl);
+        if (statusEl) statusEl.textContent = "Карточка сохранена, открыто окно отправки в Telegram.";
+      } else if (statusEl) {
+        statusEl.textContent = "Изображение сохранено на устройство — можно прикрепить в любой чат.";
+      }
+    }
+
+    shareBtn.addEventListener("click", () => {
+      openShareCardModal();
     });
+
+    const closeShareCardModalBtn = document.getElementById("closeShareCardModalBtn");
+    const sendShareCardBtn = document.getElementById("sendShareCardBtn");
+    const downloadShareCardBtn = document.getElementById("downloadShareCardBtn");
+    const shareCardModal = document.getElementById("shareCardModal");
+
+    bindGlassSpring(closeShareCardModalBtn, "light");
+    bindGlassSpring(sendShareCardBtn, "success");
+    bindGlassSpring(downloadShareCardBtn, "medium");
+
+    if (closeShareCardModalBtn) {
+      closeShareCardModalBtn.addEventListener("click", closeShareCardModal);
+    }
+    if (shareCardModal) {
+      shareCardModal.addEventListener("click", (e) => {
+        if (e.target === shareCardModal) closeShareCardModal();
+      });
+    }
+    if (sendShareCardBtn) {
+      sendShareCardBtn.addEventListener("click", handleSendShareCard);
+    }
+    if (downloadShareCardBtn) {
+      downloadShareCardBtn.addEventListener("click", () => {
+        const s = computeStats();
+        if (latestShareDataUrl) {
+          downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
+          triggerHaptic("success");
+          const statusEl = document.getElementById("shareCardStatus");
+          if (statusEl) statusEl.textContent = "PNG-карточка сохранена в загрузки.";
+        }
+      });
+    }
 
     function persistSettings(nextSettings) {
       const serialized = JSON.stringify(nextSettings);
@@ -1735,7 +2178,7 @@
       showView("dashboard", false);
     }
 
-    // Опциональный учёт входов через внешний webhook (например, Google Таблица + Apps Script)
+    // Опциональный учёт входов через внешний webhook
     const ANALYTICS_WEBHOOK_URL = "";
 
     function trackAppOpen() {
@@ -1775,9 +2218,8 @@
 
     syncFromCloudStorage();
     trackAppOpen();
-    
+
     // Поддержка через Telegram Stars (XTR)
-    // Укажи ссылки на инвойсы в STARS_INVOICE_LINKS или адрес эндпоинта в INVOICE_ENDPOINT_URL.
     const INVOICE_ENDPOINT_URL = "";
     const STARS_INVOICE_LINKS = {
       15: "https://t.me/$7r7x5c132UiiGQAAl3EvASm0zcM",
@@ -1944,33 +2386,6 @@
     }
 
     startAutoQuotes();
-</script>
-
-  <!-- Модальное окно выбора количества звёзд -->
-  <div id="starsModal" class="stars-modal-backdrop hidden" style="display:none;z-index:9999;" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
-    <div class="stars-modal-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h2 id="starsModalTitle" style="margin:0;font-size:17px;font-weight:800;">Поддержать проект</h2>
-        <button id="closeStarsModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
-      </div>
-      <p style="margin:0;font-size:12.5px;line-height:1.4;color:var(--text-secondary);">
-        Выберите сумму в Telegram Stars. Оплата проходит через встроенное окно Telegram.
-      </p>
-      <div class="stars-tiers">
-        <button type="button" class="star-tier-btn" data-stars="15">
-          <span class="star-tier-num">15 ⭐</span>
-          <span class="star-tier-label">Минимум</span>
-        </button>
-        <button type="button" class="star-tier-btn" data-stars="50">
-          <span class="star-tier-num">50 ⭐</span>
-          <span class="star-tier-label">Стандарт</span>
-        </button>
-        <button type="button" class="star-tier-btn" data-stars="150">
-          <span class="star-tier-num">150 ⭐</span>
-          <span class="star-tier-label">Максимум</span>
-        </button>
-      </div>
-      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#047857;min-height:16px;text-align:center;"></div>
-    </div>
-  </div>
+  </script>
 </body>
+</html>
