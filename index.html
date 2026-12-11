@@ -116,10 +116,10 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 32px);
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 28px);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .top-bar {
@@ -127,7 +127,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      min-height: 46px;
+      min-height: 44px;
     }
 
     .brand-pill {
@@ -135,8 +135,8 @@
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 17px;
+      gap: 9px;
+      padding: 9px 16px;
       border-radius: var(--radius-pill);
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 100%);
       border: 1px solid var(--glass-edge);
@@ -150,8 +150,8 @@
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--origin-cyan), var(--origin-blue));
       box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2), 0 0 10px rgba(37, 99, 235, 0.35);
@@ -163,12 +163,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border: 1px solid var(--glass-edge);
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 9px 15px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: -0.01em;
@@ -177,8 +177,8 @@
       backdrop-filter: blur(28px) saturate(200%);
       -webkit-backdrop-filter: blur(28px) saturate(200%);
       box-shadow:
-        0 10px 22px rgba(11, 27, 56, 0.09),
-        0 2px 6px rgba(37, 99, 235, 0.06),
+        0 8px 18px rgba(11, 27, 56, 0.08),
+        0 2px 5px rgba(37, 99, 235, 0.05),
         var(--glass-refraction);
       transition:
         transform 0.36s var(--spring-bounce),
@@ -202,8 +202,8 @@
       gap: 8px;
       border: 1px solid rgba(255, 255, 255, 0.76);
       border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      font-size: 16px;
+      padding: 15px 20px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: -0.015em;
       font-family: inherit;
@@ -235,7 +235,7 @@
       width: 100%;
       border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
-      padding: 15px 18px;
+      padding: 14px 18px;
       font-size: 15px;
       font-weight: 700;
       font-family: inherit;
@@ -270,74 +270,10 @@
       -webkit-backdrop-filter: blur(30px) saturate(195%);
     }
 
-    /* Компактная стеклянная плашка мысли прямо сверху под шапкой */
-    .top-quote-card {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      padding: 14px 16px;
-      border-radius: var(--radius-lg);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.16), transparent 60%),
-        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
-    }
-
-    .top-quote-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .quote-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      color: var(--text-secondary);
-    }
-
-    .quote-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--origin-deep);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.78) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.94);
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
-    }
-
-    .quote-badge.pulse {
-      transform: scale(1.12);
-      background: rgba(219, 234, 254, 0.94);
-    }
-
-    .quote-text {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.44;
-      font-weight: 600;
-      color: var(--text-primary);
-      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
-    }
-
-    .quote-text.switching {
-      opacity: 0.2;
-      transform: translateY(4px) scale(0.99);
-    }
-
     /* Главная карточка с акцентом на ДНИ */
     .hero-card {
       text-align: center;
-      padding: 20px 16px 18px;
+      padding: 18px 16px 16px;
       background:
         radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 62%),
         linear-gradient(162deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.54) 100%);
@@ -349,7 +285,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .hero-eyebrow {
@@ -364,21 +300,21 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(209, 250, 229, 0.82) 100%);
       border: 1px solid rgba(167, 243, 208, 0.95);
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: var(--radius-pill);
     }
 
     .hero-title {
-      margin: 0 0 6px;
-      font-size: 22px;
+      margin: 0 0 4px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.025em;
     }
 
     .hero-subtitle {
-      margin: 0 0 16px;
-      font-size: 13.5px;
-      line-height: 1.4;
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.35;
       color: var(--text-secondary);
     }
 
@@ -395,7 +331,7 @@
         0 8px 18px rgba(11, 27, 56, 0.06),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
       border-radius: var(--radius-md);
-      padding: 12px 4px;
+      padding: 11px 4px;
     }
 
     .time-box.days-highlight {
@@ -408,7 +344,7 @@
 
     .time-box.days-highlight .time-val {
       color: #065f46;
-      font-size: 25px;
+      font-size: 24px;
     }
 
     .time-box.days-highlight .time-label {
@@ -417,7 +353,7 @@
     }
 
     .time-val {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
@@ -425,16 +361,130 @@
     }
 
     .time-label {
-      margin-top: 3px;
+      margin-top: 2px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
     }
 
+    /* Узкая, изящная плашка цитаты в середине между таймером и метриками */
+    .mid-quote-strip {
+      width: 92%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px 9px 14px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 0% 50%, rgba(6, 182, 212, 0.14), transparent 58%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.54) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 10px 22px rgba(11, 27, 56, 0.07),
+        var(--glass-refraction);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+    }
+
+    .mid-quote-strip.is-author {
+      background:
+        radial-gradient(circle at 0% 50%, rgba(139, 92, 246, 0.18), transparent 62%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(237, 233, 254, 0.62) 100%);
+      border-color: rgba(196, 181, 253, 0.95);
+    }
+
+    .mid-quote-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mid-quote-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mid-quote-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--origin-deep);
+    }
+
+    .author-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: #5b21b6;
+      background: rgba(237, 233, 254, 0.92);
+      border: 1px solid rgba(196, 181, 253, 0.95);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .quote-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
+    }
+
+    .quote-badge.pulse {
+      transform: scale(1.12);
+      background: rgba(219, 234, 254, 0.94);
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: opacity 0.2s var(--spring-press), transform 0.34s var(--spring-bounce);
+    }
+
+    .quote-text.switching {
+      opacity: 0.2;
+      transform: translateY(3px) scale(0.99);
+    }
+
+    .quote-next-circle {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.78) 100%);
+      color: var(--origin-deep);
+      box-shadow: 0 6px 14px rgba(11, 27, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+      cursor: pointer;
+      transition: transform 0.36s var(--spring-bounce);
+    }
+
+    .quote-next-circle:active,
+    .quote-next-circle.is-tapped {
+      transform: scale(0.88) rotate(35deg);
+      transition-duration: 0.11s;
+    }
+
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 11px;
     }
 
     .metric-card {
@@ -443,7 +493,7 @@
       background: linear-gradient(162deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
       border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
-      padding: 15px;
+      padding: 14px;
       box-shadow: var(--glass-elevation), var(--glass-refraction);
       backdrop-filter: blur(26px) saturate(190%);
       -webkit-backdrop-filter: blur(26px) saturate(190%);
@@ -482,19 +532,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .metric-label {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
     .metric-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -505,7 +555,7 @@
     }
 
     .metric-value {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
@@ -529,8 +579,8 @@
     }
 
     .metric-sub {
-      margin-top: 4px;
-      font-size: 12px;
+      margin-top: 3px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -538,7 +588,7 @@
     .actions-stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .form-group {
@@ -643,18 +693,6 @@
 
     <!-- Главный экран счётчика -->
     <section id="dashboardView" class="actions-stack">
-      <!-- Мысль дня вынесена наверх под шапку, чтобы сразу бросалась в глаза -->
-      <div class="card top-quote-card">
-        <div class="top-quote-head">
-          <div class="quote-title-wrap">
-            <span class="section-title">Мысль момента</span>
-            <span id="quoteCounter" class="quote-badge">1 / 15</span>
-          </div>
-          <button id="nextQuoteBtn" class="glass-btn" type="button">Новая мысль</button>
-        </div>
-        <p id="quoteText" class="quote-text"></p>
-      </div>
-
       <div class="card hero-card">
         <div class="hero-top-row">
           <span class="hero-eyebrow">
@@ -687,12 +725,30 @@
         </div>
       </div>
 
+      <!-- Узкая компактная плашка цитаты в середине экрана -->
+      <div id="midQuoteStrip" class="mid-quote-strip">
+        <div class="mid-quote-body">
+          <div class="mid-quote-meta">
+            <span class="mid-quote-tag">Мысль дня</span>
+            <span id="authorBadge" class="author-pill hidden">От автора</span>
+            <span id="quoteCounter" class="quote-badge">1 / 54</span>
+          </div>
+          <p id="quoteText" class="quote-text"></p>
+        </div>
+        <button id="nextQuoteBtn" class="quote-next-circle" type="button" aria-label="Новая мысль" title="Новая мысль">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+      </div>
+
       <div class="metrics-grid">
         <div class="metric-card tone-emerald">
           <div class="metric-head">
             <span class="metric-label">Сэкономлено</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="6" width="20" height="12" rx="3"/>
                 <circle cx="12" cy="12" r="2.5"/>
               </svg>
@@ -706,7 +762,7 @@
           <div class="metric-head">
             <span class="metric-label">Не выкурено</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 16h12v4H2z"/>
                 <path d="M18 16h4v4h-4z"/>
                 <path d="M19 12c0-1.5 1.5-2 1.5-3.5S19 6 19 5"/>
@@ -722,7 +778,7 @@
           <div class="metric-head">
             <span class="metric-label">Время на перекуры</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/>
                 <polyline points="12 7 12 12 15.5 14"/>
               </svg>
@@ -736,7 +792,7 @@
           <div class="metric-head">
             <span class="metric-label">Ритм до отказа</span>
             <span class="metric-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 17l6-6 4 4 8-8"/>
                 <polyline points="17 7 21 7 21 11"/>
               </svg>
@@ -807,21 +863,60 @@
     const ONBOARDED_KEY = "nosmoke_onboarded_v1";
 
     const QUOTES = [
-      "Каждый свободный час — это не лишение, а возвращённый ресурс для себя и своих дел.",
-      "Тяга к сигарете — это короткая волна. Она накатывает и проходит, если не подкармливать её.",
-      "Дышать полной грудью без дыма и запаха — базовый комфорт, к которому быстро привыкаешь в плюс.",
-      "Деньги, которые раньше уходили в дым, теперь работают на реальные покупки, поездки и спокойствие.",
-      "Не нужно доказывать себе силу воли каждую минуту — достаточно просто не делать первую затяжку сегодня.",
-      "Организм начинает перестраиваться с первых часов — каждый тик таймера уже в твою пользу.",
-      "Перекур редко решал проблему — чаще он просто ставил дело на паузу и забирал время.",
-      "Спокойная голова без никотиновых качелей стоит намного дороже любой пачки.",
-      "Свобода от дыма чувствуется сильнее всего по утрам: просыпаешься легче и без лишней тяжести.",
-      "Небольшой шаг каждый день даёт крупный результат через неделю, месяц и полгода.",
-      "Когда не нужно следить за запасом сигарет и зажигалкой, исчезает лишняя мелкая суета.",
-      "Сэкономленные рубли легко превратить во что-то осязаемое — от вкусного ужина до новой вещи.",
-      "Если накрыло желание — выпей воды, смени обстановку или отвлекись на пару минут, волна спадёт.",
-      "Ты не теряешь часть себя без сигарет — ты возвращаешь себе контроль над привычкой.",
-      "Каждый чистый день закрепляет новую норму: не курить становится проще и естественнее."
+      { text: "Ты бросишь только тогда, когда захочешь этого.", fromAuthor: true },
+      { text: "Сигарета - это твой самый тяжёлый наркотик, подаваемый под видом самого лёгкого.", fromAuthor: true },
+      { text: "Никаких кальянов, никаких электронок. Только отказ раз и навсегда.", fromAuthor: true },
+      { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
+      { text: "Тяга к сигарете — короткая волна. Она проходит, если не подкармливать её." },
+      { text: "Дышать полной грудью без дыма — комфорт, к которому быстро привыкаешь в плюс." },
+      { text: "Деньги, уходившие в дым, теперь работают на реальные покупки и поездки." },
+      { text: "Достаточно просто не делать первую затяжку сегодня." },
+      { text: "Организм перестраивается с первых часов — каждый тик таймера в твою пользу." },
+      { text: "Перекур редко решал задачу — чаще просто ставил дела на паузу." },
+      { text: "Спокойная голова без никотиновых качелей дороже любой пачки." },
+      { text: "Свобода от дыма сильнее всего чувствуется по утрам: просыпаешься легче." },
+      { text: "Небольшой шаг каждый день даёт крупный результат через неделю и месяц." },
+      { text: "Когда не нужно следить за запасом сигарет, исчезает лишняя мелкая суета." },
+      { text: "Сэкономленные рубли легко превратить в осязаемую покупку для себя." },
+      { text: "Если накрыло желание — выпей воды и смени обстановку на пару минут." },
+      { text: "Без сигарет ты ничего не теряешь — ты возвращаешь себе контроль." },
+      { text: "Каждый чистый день закрепляет новую норму: не курить становится проще." },
+      { text: "Сигарета не снимает стресс — она лишь снимает симптомы собственной нехватки." },
+      { text: "Чистая одежда, свежее дыхание и нормальный сон — бонусы, которые чувствуешь сразу." },
+      { text: "Не нужно бороться с собой целый день — хватит одного решения прямо сейчас." },
+      { text: "Свобода от дыма начинается с момента, когда перестаёшь торговаться с собой." },
+      { text: "Каждый день без никотина делает следующую неделю заметно спокойнее." },
+      { text: "Твоя привычка — не приговор. Любой сценарий можно переписать." },
+      { text: "Минуты, которые раньше уходили на дым, теперь можно потратить с пользой или в покое." },
+      { text: "Настоящая бодрость приходит без дыма и резких спадов энергии." },
+      { text: "Уверенность растёт каждый раз, когда волна желания проходит мимо." },
+      { text: "Тебе не нужна пачка, чтобы перевести дух или собраться с мыслями." },
+      { text: "Счётчик тикает не ради цифр — он фиксирует твою новую точку опоры." },
+      { text: "Свежий воздух в салоне авто, дома и на прогулке быстро становится нормой." },
+      { text: "Маленькая победа сегодня складывается в большой личный результат." },
+      { text: "Отказ от сигарет — это подарок не только здоровью, но и личному бюджету." },
+      { text: "Когда не зависишь от зажигалки и перекуров, двигаться по делам проще." },
+      { text: "Желание закурить живёт всего пару минут — переждать его проще, чем кажется." },
+      { text: "Ты сильнее мимолетного импульса, который длится меньше одной песни." },
+      { text: "Новый ритм жизни без дыма приживается быстрее, если не драматизировать." },
+      { text: "Каждый сэкономленный рубль — это живой ресурс, а не пепел." },
+      { text: "Спокойный сон без ночных или утренних качелей — ощутимый плюс." },
+      { text: "Не обязательно быть идеальным — важно просто оставаться на выбранном курсе." },
+      { text: "Свобода от привычки чувствуется особенно ясно, когда вокруг кто-то курит." },
+      { text: "Твой выбор уже сделан — остаётся просто идти по нему день за днём." },
+      { text: "Ровное настроение без зависимости стоит куда больше короткого перекура." },
+      { text: "Пережитые триггеры теряют силу: то, что пугало вчера, завтра станет обычным." },
+      { text: "Сэкономленное время — это часы на отдых, хобби, дорогу и близких." },
+      { text: "Ты не отказываешься от радости — ты убираешь лишний балласт." },
+      { text: "Даже тяжёлый день без сигарет заканчивается честной победой над собой." },
+      { text: "Чем дальше от первой пачки, тем меньше места эта тема занимает в голове." },
+      { text: "Свежесть в голове и лёгкость в теле — лучший аргумент оставаться в строю." },
+      { text: "Не нужно ждать понедельника или особого знака — лучший момент уже идёт." },
+      { text: "Каждая неделя без дыма делает старую привычку всё более чужой." },
+      { text: "Контроль над своими решениями всегда ощущается лучше любой зависимости." },
+      { text: "Ты уже прошёл часть пути — нет смысла обнулять её ради одной затяжки." },
+      { text: "Чистое дыхание и ясная голова — хороший фундамент для любого дела." },
+      { text: "Главный итог каждого чистого дня — ощущение внутренней свободы." }
     ];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -899,7 +994,7 @@
     }
 
     let settings = loadSettings();
-    let quoteIndex = Math.floor(Math.random() * QUOTES.length);
+    let quoteIndex = 0;
 
     const dashboardView = document.getElementById("dashboardView");
     const settingsView = document.getElementById("settingsView");
@@ -910,6 +1005,8 @@
     const nextQuoteBtn = document.getElementById("nextQuoteBtn");
     const shareBtn = document.getElementById("shareBtn");
     const toastText = document.getElementById("toastText");
+    const midQuoteStrip = document.getElementById("midQuoteStrip");
+    const authorBadge = document.getElementById("authorBadge");
 
     const onboardingBadge = document.getElementById("onboardingBadge");
     const settingsTitle = document.getElementById("settingsTitle");
@@ -990,12 +1087,20 @@
       }
     }
 
+    function applyQuoteMeta(item) {
+      const isAuthor = Boolean(item && item.fromAuthor);
+      if (authorBadge) authorBadge.classList.toggle("hidden", !isAuthor);
+      if (midQuoteStrip) midQuoteStrip.classList.toggle("is-author", isAuthor);
+    }
+
     function renderQuote(animate = false) {
       const quoteEl = document.getElementById("quoteText");
       const counterEl = document.getElementById("quoteCounter");
       if (!quoteEl) return;
 
       const idx = ((quoteIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+      const item = QUOTES[idx];
+
       if (counterEl) {
         counterEl.textContent = `${idx + 1} / ${QUOTES.length}`;
         if (animate) {
@@ -1007,11 +1112,13 @@
       if (animate) {
         quoteEl.classList.add("switching");
         setTimeout(() => {
-          quoteEl.textContent = QUOTES[idx];
+          quoteEl.textContent = item.text;
+          applyQuoteMeta(item);
           quoteEl.classList.remove("switching");
         }, 130);
       } else {
-        quoteEl.textContent = QUOTES[idx];
+        quoteEl.textContent = item.text;
+        applyQuoteMeta(item);
       }
     }
 
