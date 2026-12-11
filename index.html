@@ -790,16 +790,16 @@
 
         <div class="metric-card tone-violet">
           <div class="metric-head">
-            <span class="metric-label">Ритм до отказа</span>
+            <span class="metric-label">До рубежа</span>
             <span class="metric-icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 17l6-6 4 4 8-8"/>
-                <polyline points="17 7 21 7 21 11"/>
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
               </svg>
             </span>
           </div>
-          <div id="paceVal" class="metric-value">20 / дн</div>
-          <div id="pricePaceSub" class="metric-sub">180 ₽ за пачку</div>
+          <div id="milestoneVal" class="metric-value">7 дн</div>
+          <div id="milestoneSub" class="metric-sub">цель: 7 дней</div>
         </div>
       </div>
 
@@ -859,8 +859,8 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "nosmoke_settings_v3";
-    const ONBOARDED_KEY = "nosmoke_onboarded_v1";
+    const STORAGE_KEY = "nosmoke_settings_v4";
+    const ONBOARDED_KEY = "nosmoke_onboarded_v2";
 
     const QUOTES = [
       { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
@@ -1162,8 +1162,16 @@
         document.getElementById("savedTimeVal").textContent = `${(savedMinutes / 60).toFixed(1)} ч`;
       }
 
-      document.getElementById("paceVal").textContent = `${settings.cigsPerDay} / дн`;
-      document.getElementById("pricePaceSub").textContent = `${settings.packPrice} ₽ за пачку`;
+      const milestones = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730];
+      let nextGoal = milestones.find((m) => diffSec < m * 86400);
+      if (!nextGoal) {
+        const currentYearGoal = (Math.floor(days / 365) + 1) * 365;
+        nextGoal = currentYearGoal;
+      }
+      const remainingSec = Math.max(0, nextGoal * 86400 - diffSec);
+      const remDays = Math.ceil(remainingSec / 86400);
+      document.getElementById("milestoneVal").textContent = `${remDays} дн`;
+      document.getElementById("milestoneSub").textContent = `цель: ${nextGoal} дн`;
 
       if (Number.isFinite(startMs)) {
         const dt = new Date(startMs);
@@ -1188,10 +1196,7 @@
         minsPerCig: Math.max(1, Number(minsPerCigInput.value) || 5)
       };
 
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-        localStorage.setItem(ONBOARDED_KEY, "1");
-      } catch (err) {}
+      persistSettings(settings);
 
       applyOnboardingUI(false);
       updateCounter();
@@ -1236,6 +1241,47 @@
       showToast(text);
     });
 
+    function persistSettings(nextSettings) {
+      const serialized = JSON.stringify(nextSettings);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(ONBOARDED_KEY, "1");
+      } catch (err) {}
+
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === "function") {
+        try {
+          tg.CloudStorage.setItem(STORAGE_KEY, serialized, () => {});
+          tg.CloudStorage.setItem(ONBOARDED_KEY, "1", () => {});
+        } catch (err) {}
+      }
+    }
+
+    function syncFromCloudStorage() {
+      if (!tg || !tg.CloudStorage || typeof tg.CloudStorage.getItems !== "function") return;
+      try {
+        tg.CloudStorage.getItems([STORAGE_KEY, ONBOARDED_KEY], (err, values) => {
+          if (err || !values) return;
+          let changed = false;
+          if (values[STORAGE_KEY]) {
+            try {
+              const cloudParsed = JSON.parse(values[STORAGE_KEY]);
+              settings = { ...settings, ...cloudParsed };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+              changed = true;
+            } catch (e) {}
+          }
+          if (values[ONBOARDED_KEY]) {
+            localStorage.setItem(ONBOARDED_KEY, "1");
+          }
+          if (changed) {
+            fillSettingsForm();
+            updateCounter();
+            showView("dashboard", false);
+          }
+        });
+      } catch (err) {}
+    }
+
     fillSettingsForm();
     renderQuote(false);
     updateCounter();
@@ -1246,6 +1292,8 @@
     } else {
       showView("dashboard", false);
     }
+
+    syncFromCloudStorage();
   </script>
 </body>
 </html>
