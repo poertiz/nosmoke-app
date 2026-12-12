@@ -972,6 +972,9 @@
     }
 
     .share-preview-img {
+      -webkit-touch-callout: default;
+      -webkit-user-select: auto;
+      user-select: auto;
       display: block;
       width: 100%;
       max-height: 54vh;
@@ -1847,6 +1850,18 @@
       );
     }
 
+    // Скруглённый прямоугольник без зависимости от ctx.roundRect (нет в старых WebView)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
     // Генерация скриншота-карточки достижений в тёмном стиле (Canvas 2x)
     function renderAchievementSnapshotCanvas() {
       const s = computeStats();
@@ -2083,14 +2098,21 @@
       const statusEl = document.getElementById("shareCardStatus");
       if (!modal || !img) return;
 
-      const canvas = renderAchievementSnapshotCanvas();
-      latestShareDataUrl = canvas.toDataURL("image/png");
-      img.src = latestShareDataUrl;
+      latestShareDataUrl = "";
+      latestShareBlob = null;
       if (statusEl) statusEl.textContent = "";
 
-      canvas.toBlob((blob) => {
-        latestShareBlob = blob;
-      }, "image/png");
+      try {
+        const canvas = renderAchievementSnapshotCanvas();
+        latestShareDataUrl = canvas.toDataURL("image/png");
+        img.src = latestShareDataUrl;
+        canvas.toBlob((blob) => {
+          latestShareBlob = blob;
+        }, "image/png");
+      } catch (err) {
+        console.error("Share card render failed", err);
+        if (statusEl) statusEl.textContent = "Не удалось создать карточку. Попробуй ещё раз.";
+      }
 
       modal.classList.remove("hidden");
       modal.style.display = "flex";
@@ -2114,51 +2136,74 @@
       document.body.removeChild(a);
     }
 
+    async function getShareBlob() {
+      if (latestShareBlob) return latestShareBlob;
+      if (latestShareDataUrl) {
+        const res = await fetch(latestShareDataUrl);
+        latestShareBlob = await res.blob();
+        return latestShareBlob;
+      }
+      return null;
+    }
+
     async function handleSendShareCard() {
       const statusEl = document.getElementById("shareCardStatus");
+      const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
       const s = computeStats();
       const authorCredit = AUTHOR_INFO.name || AUTHOR_INFO.handle
-        ? `
-Автор приложения: ${[AUTHOR_INFO.name, AUTHOR_INFO.handle].filter(Boolean).join(" ")}`
+        ? `\nАвтор приложения: ${[AUTHOR_INFO.name, AUTHOR_INFO.handle].filter(Boolean).join(" ")}`
         : "";
-      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.${authorCredit}
-Присоединяйся к ${INVITE_APP_NAME}: ${BOT_APP_LINK}`;
+      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.${authorCredit}\nПрисоединяйся к ${INVITE_APP_NAME}: ${BOT_APP_LINK}`;
+      const fileName = `nosmoke-${s.days}d.png`;
 
+      let blob = null;
+      try { blob = await getShareBlob(); } catch (e) {}
+      if (!blob) {
+        setStatus("Карточка ещё не готова. Закрой окно и открой снова.");
+        return;
+      }
+
+      // 1) Системное окно «Поделиться» с файлом (iOS/Android, где WebView это поддерживает)
       try {
-        let blob = latestShareBlob;
-        if (!blob && latestShareDataUrl) {
-          const res = await fetch(latestShareDataUrl);
-          blob = await res.blob();
-        }
-
-        if (blob && navigator.share) {
-          const file = new File([blob], `nosmoke-${s.days}d.png`, { type: "image/png" });
-          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: "NoSmoke — Мои достижения",
-              text: caption,
-              files: [file]
-            });
-            triggerHaptic("success");
-            if (statusEl) statusEl.textContent = "Карточка отправлена!";
-            return;
-          }
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({ title: "NoSmoke — Мои достижения", text: caption, files: [file] });
+          triggerHaptic("success");
+          setStatus("Карточка отправлена!");
+          return;
         }
       } catch (err) {
         if (err && err.name === "AbortError") return;
       }
 
-      // Если системный шаринг файлов в WebView недоступен — сохраняем PNG и открываем шеринг со ссылкой на бота
-      if (latestShareDataUrl) {
-        downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
-      }
+      // 2) Копируем картинку в буфер обмена, чтобы вставить в любой чат
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          copied = true;
+        }
+      } catch (err) {}
 
-      if (tg && typeof tg.openTelegramLink === "function") {
-        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}! Запусти свой счётчик в ${INVITE_APP_NAME}:`)}`;
-        tg.openTelegramLink(tgShareUrl);
-        if (statusEl) statusEl.textContent = "Карточка сохранена, открыто окно отправки в Telegram.";
-      } else if (statusEl) {
-        statusEl.textContent = "Изображение сохранено на устройство — можно прикрепить в любой чат.";
+      // 3) Открываем окно выбора чата в Telegram с текстом и ссылкой на бота
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(caption)}`;
+      let opened = false;
+      try {
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(tgShareUrl);
+          opened = true;
+        }
+      } catch (err) {}
+
+      triggerHaptic("success");
+      if (copied && opened) {
+        setStatus("Картинка скопирована: выбери чат и вставь её в сообщение.");
+      } else if (copied) {
+        setStatus("Картинка скопирована — вставь её в любой чат.");
+      } else if (opened) {
+        setStatus("Выбери чат. Картинку можно сохранить: зажми карточку выше.");
+      } else {
+        setStatus("Зажми карточку выше и выбери «Сохранить» или «Поделиться».");
       }
     }
 
@@ -2189,12 +2234,18 @@
     if (downloadShareCardBtn) {
       downloadShareCardBtn.addEventListener("click", () => {
         const s = computeStats();
-        if (latestShareDataUrl) {
-          downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
-          triggerHaptic("success");
-          const statusEl = document.getElementById("shareCardStatus");
-          if (statusEl) statusEl.textContent = "PNG-карточка сохранена в загрузки.";
+        const statusEl = document.getElementById("shareCardStatus");
+        if (!latestShareDataUrl) return;
+        const inTelegram = Boolean(tg && tg.initData);
+        if (inTelegram) {
+          // В WebView Telegram скачивание через <a download> обычно не работает
+          if (statusEl) statusEl.textContent = "Зажми карточку выше и выбери «Сохранить изображение».";
+          triggerHaptic("light");
+          return;
         }
+        downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
+        triggerHaptic("success");
+        if (statusEl) statusEl.textContent = "PNG-карточка сохранена в загрузки.";
       });
     }
 
