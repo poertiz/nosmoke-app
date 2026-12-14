@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NoSmoke — Счётчик свободы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-obsidian: #0b0c10;
+      --surface-card: #151821;
+      --surface-elevated: #1c202b;
+      --surface-inset: #10131a;
+
+      --text-primary: #f5f7fa;
+      --text-secondary: #9aa3b2;
+      --text-muted: #667085;
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --accent-emerald: #10b981;
+      --accent-emerald-bright: #34d399;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-sunset: linear-gradient(135deg, #ff7e29 0%, #f43f5e 52%, #c026d3 100%);
+
+      --glass-refraction:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+      --card-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.52),
+        0 4px 12px rgba(0, 0, 0, 0.32);
+
+      --spring-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+
+      --tg-top-inset: var(--tg-content-safe-area-inset-top, var(--tg-safe-area-inset-top, 0px));
+      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-top-inset, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-obsidian);
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 5%, rgba(16, 185, 129, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 75% 48% at 88% 12%, rgba(56, 189, 248, 0.10) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 55% at 80% 92%, rgba(192, 38, 211, 0.12) 0%, transparent 64%),
+        radial-gradient(ellipse 75% 50% at 18% 90%, rgba(255, 126, 41, 0.10) 0%, transparent 62%),
+        linear-gradient(180deg, #0a0b0e 0%, #0e1016 52%, #0a0b0f 100%);
+    }
+
+    .ambient-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.05'%3E  %3Cpath d='M36 22v10M30 32c-7 0-12 6-12 14v8c0 4 3 6 7 6 3 0 6-2 6-6V32zm6 0c7 0 12 6 12 14v8c0 4-3 6-7 6-3 0-6-2-6-6V32z'/%3E  %3Cpath d='M132 46c0-11 9-19 20-19 0 11-8 20-20 19zm0 0c-6 0-11 4-11 10m11-10v14'/%3E  %3Cpath d='M22 126h10l4-9 6 18 5-12 3 3h11'/%3E  %3Cpath d='M118 118c4-3 9-3 13 0s9 3 13 0M122 127c3.5-2.5 7.5-2.5 11 0s7.5 2.5 11 0'/%3E  %3Cpath d='M90 78l12 5v8c0 7-5 12-12 15-7-3-12-8-12-15v-8l12-5z'/%3E  %3Cpath d='M86 154c4-6 11-7 16-3-2 6-8 9-16 3zm4-2l-4 7'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      background-repeat: repeat;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      top: -60px;
+      left: -50px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
+    }
+
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      top: 34%;
+      right: -80px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.20), transparent 70%);
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      bottom: -80px;
+      left: 12%;
+      background: radial-gradient(circle, rgba(255, 126, 41, 0.22), transparent 70%);
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(12px, -16px, 0) scale(1.06); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(var(--safe-top) + 52px) 16px calc(var(--safe-bottom) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .brand-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 28, 38, 0.86);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), var(--glass-refraction);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18), 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .top-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .users-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 28, 38, 0.86);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34), var(--glass-refraction);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+
+    .glass-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: rgba(28, 32, 43, 0.90);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.34),
+        var(--glass-refraction);
+      transition:
+        transform 0.36s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        background 0.22s var(--spring-press);
+    }
+
+    .glass-btn:active,
+    .glass-btn.is-tapped {
+      transform: scale(0.92);
+      transition-duration: 0.11s;
+    }
+
+    .glass-btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 15px 20px;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--accent-sunset);
+      box-shadow:
+        0 12px 28px rgba(244, 63, 94, 0.32),
+        0 4px 14px rgba(255, 126, 41, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      cursor: pointer;
+      transition:
+        transform 0.4s var(--spring-bounce),
+        box-shadow 0.24s var(--spring-press),
+        filter 0.22s var(--spring-press);
+    }
+
+    .glass-btn-primary:active,
+    .glass-btn-primary.is-tapped {
+      transform: scale(0.955);
+      transition-duration: 0.11s;
+    }
+
+    .glass-btn-secondary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: rgba(28, 32, 43, 0.92);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.36),
+        var(--glass-refraction);
+      cursor: pointer;
+      transition:
+        transform 0.38s var(--spring-bounce),
+        box-shadow 0.22s var(--spring-press);
+    }
+
+    .glass-btn-secondary:active,
+    .glass-btn-secondary.is-tapped {
+      transform: scale(0.96);
+      transition-duration: 0.11s;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(18, 21, 29, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+    }
+
+    .card::before,
+    .metric-card::before,
+    .mid-quote-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='1.0' stroke-linecap='round' stroke-linejoin='round' opacity='0.045'%3E  %3Cpath d='M26 24c0-8 7-14 15-14 0 8-6 15-15 14zm0 0v10'/%3E  %3Cpath d='M92 98h8l3-7 5 14 4-9 2 2h9'/%3E  %3Cpath d='M28 104c3-2.5 7-2.5 10 0s7 2.5 10 0'/%3E  %3Cpath d='M104 22v7m-4 0c-5 0-8 4-8 10v5c0 3 2 4 5 4 2 0 4-1 4-4V29zm5 0c5 0 8 4 8 10v5c0 3-2 4-5 4-2 0-4-1-4-4V29z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+      background-size: 140px 140px;
+    }
+
+    /* Главная карточка с акцентом на ДНИ */
+    .hero-card {
+      text-align: center;
+      padding: 18px 16px 16px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 62%),
+        linear-gradient(165deg, rgba(26, 31, 42, 0.95) 0%, rgba(18, 21, 29, 0.97) 100%);
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-emerald-bright);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 15px;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text-secondary);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .time-box {
+      background: rgba(24, 28, 38, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 12px 4px;
+      opacity: 0.78;
+    }
+
+    .time-box.days-highlight {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.34), transparent 72%),
+        linear-gradient(165deg, rgba(16, 185, 129, 0.32) 0%, rgba(5, 150, 105, 0.16) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.75);
+      box-shadow:
+        0 14px 30px rgba(16, 185, 129, 0.32),
+        0 0 24px rgba(16, 185, 129, 0.20),
+        inset 0 1px 1px rgba(209, 250, 229, 0.45);
+      padding: 13px 6px;
+    }
+
+    .time-box.days-highlight .time-val {
+      color: #6ee7b7;
+      font-size: 30px;
+      line-height: 1.05;
+      text-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+
+    .time-box.days-highlight .time-label {
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .time-val {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .time-label {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Плашка-слайдер цитат */
+    .mid-quote-strip {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin: 2px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px 14px 12px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 23, 31, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .mid-quote-strip.is-author {
+      background:
+        radial-gradient(circle at 14% 0%, rgba(168, 85, 247, 0.20), transparent 62%),
+        linear-gradient(165deg, rgba(28, 26, 44, 0.95) 0%, rgba(19, 21, 31, 0.97) 100%);
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    .quote-slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mid-quote-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .mid-quote-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .author-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .quote-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.36s var(--spring-bounce), background 0.2s var(--spring-press);
+    }
+
+    .quote-badge.pulse {
+      transform: scale(1.12);
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .quote-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quote-arrow-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(36, 41, 54, 0.92);
+      color: var(--text-primary);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: transform 0.34s var(--spring-bounce), background 0.18s var(--spring-press), color 0.18s var(--spring-press);
+    }
+
+    .quote-arrow-btn.is-paused {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    .mid-quote-strip.is-auto-paused .quote-progress-fill {
+      opacity: 0.55;
+    }
+
+    .quote-arrow-btn:active,
+    .quote-arrow-btn.is-tapped {
+      transform: scale(0.88);
+      transition-duration: 0.1s;
+    }
+
+    .quote-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      padding: 2px 2px;
+      cursor: grab;
+    }
+
+    .quote-stage:active {
+      cursor: grabbing;
+    }
+
+    .quote-text {
+      margin: 0;
+      width: 100%;
+      font-size: 13.5px;
+      line-height: 1.42;
+      font-weight: 500;
+      color: #e5e9f0;
+      transition: opacity 0.18s var(--spring-press), transform 0.32s var(--spring-bounce);
+    }
+
+    .quote-text.slide-out-left {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+
+    .quote-text.slide-out-right {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+
+    .quote-text.slide-in-from-right {
+      opacity: 0;
+      transform: translateX(18px);
+      transition: none;
+    }
+
+    .quote-text.slide-in-from-left {
+      opacity: 0;
+      transform: translateX(-18px);
+      transition: none;
+    }
+
+    .quote-scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .quote-progress-track {
+      position: relative;
+      flex: 1;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .quote-progress-fill {
+      height: 100%;
+      width: 2%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: width 0.28s var(--spring-press);
+    }
+
+    .quote-swipe-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 14px;
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .metric-card.tone-emerald {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+    }
+
+    .metric-card.tone-amber {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+    }
+
+    .metric-card.tone-cyan {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+    }
+
+    .metric-card.tone-violet {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .metric-card.tone-emerald .metric-icon {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .metric-card.tone-amber .metric-icon {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .metric-card.tone-cyan .metric-icon {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .metric-card.tone-violet .metric-icon {
+      background: rgba(168, 85, 247, 0.12);
+      border-color: rgba(168, 85, 247, 0.28);
+    }
+
+    .metric-value {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .metric-card.tone-emerald .metric-value {
+      color: #34d399;
+    }
+
+    .metric-card.tone-amber .metric-value {
+      color: #fbbf24;
+    }
+
+    .metric-card.tone-cyan .metric-value {
+      color: #38bdf8;
+    }
+
+    .metric-card.tone-violet .metric-value {
+      color: #c084fc;
+    }
+
+    .metric-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-of-type {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .date-picker-box {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
+    .glass-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: rgba(16, 19, 26, 0.92);
+      color: var(--text-primary);
+      color-scheme: dark;
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.18s var(--spring-press), box-shadow 0.22s var(--spring-press), background 0.18s var(--spring-press);
+    }
+
+    .glass-input:focus {
+      background: rgba(24, 28, 38, 0.98);
+      border-color: #ff7e29;
+      box-shadow: 0 0 0 3px rgba(255, 126, 41, 0.22);
+    }
+
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-strong);
+      background: rgba(32, 37, 49, 0.88);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring-bounce), background 0.18s ease, color 0.18s ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.94);
+      background: rgba(255, 126, 41, 0.20);
+      color: #fdba74;
+    }
+
+    .status-toast {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fdba74;
+      min-height: 20px;
+    }
+
+    .stars-gift-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 15px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 92% 15%, rgba(255, 126, 41, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(26, 30, 41, 0.94) 0%, rgba(19, 22, 30, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow), var(--glass-refraction);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .stars-gift-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .stars-gift-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stars-gift-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .stars-gift-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--accent-sunset);
+      box-shadow:
+        0 8px 20px rgba(244, 63, 94, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      cursor: pointer;
+      transition: transform 0.32s var(--spring-bounce), box-shadow 0.2s var(--spring-press);
+    }
+
+    .stars-gift-btn:active,
+    .stars-gift-btn.is-tapped {
+      transform: scale(0.92);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 6, 9, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 448px;
+      background: linear-gradient(168deg, #1b1f2b 0%, #12151e 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px 16px 16px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-primary);
+    }
+
+    .stars-modal-card {
+      background:
+        radial-gradient(circle at 88% 10%, rgba(255, 126, 41, 0.16), transparent 58%),
+        linear-gradient(168deg, #1b1f2b 0%, #12151e 100%);
+    }
+
+    .stars-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .star-tier-btn {
+      border: 1px solid rgba(255, 126, 41, 0.32);
+      background: rgba(32, 37, 49, 0.92);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #fbbf24;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s var(--spring-bounce), background 0.18s ease;
+    }
+
+    .star-tier-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 126, 41, 0.18);
+    }
+
+    .star-tier-num {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .star-tier-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .share-preview-wrap {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      background: #0d0f14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .share-preview-img {
+      display: block;
+      width: 100%;
+      max-height: 54vh;
+      object-fit: contain;
+    }
+
+    .share-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .author-footer {
+      margin-top: 2px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(20, 24, 33, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .author-footer-text {
+      line-height: 1.35;
+    }
+
+    .author-footer-name {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .author-link-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 35, 47, 0.9);
+      color: #c084fc;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.28s var(--spring-bounce), background 0.18s ease;
+    }
+
+    .author-link-btn:active {
+      transform: scale(0.94);
+    }
+
+    .author-contact-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 19, 26, 0.9);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .author-contact-value {
+      color: var(--text-primary);
+      font-weight: 800;
+      user-select: all;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+  </div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>NoSmoke</span>
+      </div>
+      <div class="top-right-group">
+        <div id="globalUsersPill" class="users-count-pill" title="Уникальные пользователи">
+          <span>👥</span>
+          <span id="globalUsersCount">—</span>
+        </div>
+        <button id="toggleViewBtn" class="glass-btn" type="button">Настройки</button>
+      </div>
+    </header>
+
+    <!-- Главный экран счётчика -->
+    <section id="dashboardView" class="actions-stack">
+      <div class="card hero-card">
+        <div class="hero-top-row">
+          <span class="hero-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Чистое дыхание
+          </span>
+        </div>
+        <h1 class="hero-title">Свобода от сигарет</h1>
+        <p id="startDateText" class="hero-subtitle">Отсчёт запущен</p>
+
+        <div class="timer-grid">
+          <div class="time-box days-highlight">
+            <div id="daysVal" class="time-val">0</div>
+            <div class="time-label">дней</div>
+          </div>
+          <div class="time-box">
+            <div id="hoursVal" class="time-val">00</div>
+            <div class="time-label">часов</div>
+          </div>
+          <div class="time-box">
+            <div id="minsVal" class="time-val">00</div>
+            <div class="time-label">минут</div>
+          </div>
+          <div class="time-box">
+            <div id="secsVal" class="time-val">00</div>
+            <div class="time-label">секунд</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Плашка-слайдер цитат между таймером и метриками -->
+      <div id="midQuoteStrip" class="mid-quote-strip" style="width: 100%; margin: 0;" aria-label="Перелистывание мыслей">
+        <div class="quote-slider-top">
+          <div class="mid-quote-meta">
+            <span class="mid-quote-tag">Мысль дня</span>
+            <span id="authorBadge" class="author-pill hidden">От автора</span>
+            <span id="quoteCounter" class="quote-badge">1 / 55</span>
+          </div>
+          <div class="quote-nav-group">
+            <button id="prevQuoteBtn" class="quote-arrow-btn" type="button" aria-label="Предыдущая мысль" title="Назад">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button id="toggleAutoQuoteBtn" class="quote-arrow-btn" type="button" aria-label="Пауза автопрокрутки" title="Пауза / Продолжить">
+              <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1.2"/>
+                <rect x="14" y="4" width="4" height="16" rx="1.2"/>
+              </svg>
+              <svg id="playIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7 4 20 12 7 20 7 4"/>
+              </svg>
+            </button>
+            <button id="nextQuoteBtn" class="quote-arrow-btn" type="button" aria-label="Следующая мысль" title="Вперёд">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="quoteStage" class="quote-stage">
+          <p id="quoteText" class="quote-text"></p>
+        </div>
+
+        <div class="quote-scrubber-row">
+          <div id="quoteProgressTrack" class="quote-progress-track" title="Нажми или проведи для выбора цитаты">
+            <div id="quoteProgressFill" class="quote-progress-fill"></div>
+          </div>
+          <span class="quote-swipe-hint">← свайп →</span>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card tone-emerald">
+          <div class="metric-head">
+            <span class="metric-label">Сэкономлено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="3"/>
+                <circle cx="12" cy="12" r="2.5"/>
+              </svg>
+            </span>
+          </div>
+          <div id="moneyVal" class="metric-value">0 ₽</div>
+          <div class="metric-sub">осталось в кармане</div>
+        </div>
+
+        <div class="metric-card tone-amber">
+          <div class="metric-head">
+            <span class="metric-label">Не выкурено</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 16h12v4H2z"/>
+                <path d="M18 16h4v4h-4z"/>
+                <path d="M19 12c0-1.5 1.5-2 1.5-3.5S19 6 19 5"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="#f87171"/>
+              </svg>
+            </span>
+          </div>
+          <div id="cigsVal" class="metric-value">0</div>
+          <div id="packsSub" class="metric-sub">0 пачек</div>
+        </div>
+
+        <div class="metric-card tone-cyan">
+          <div class="metric-head">
+            <span class="metric-label">Время на перекуры</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </span>
+          </div>
+          <div id="savedTimeVal" class="metric-value">0 мин</div>
+          <div class="metric-sub">возвращено себе</div>
+        </div>
+
+        <div class="metric-card tone-violet">
+          <div class="metric-head">
+            <span class="metric-label">До рубежа</span>
+            <span class="metric-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+            </span>
+          </div>
+          <div id="milestoneVal" class="metric-value">7 дн</div>
+          <div id="milestoneSub" class="metric-sub">цель: 7 дней</div>
+        </div>
+      </div>
+
+      <div class="stars-gift-card">
+        <div class="stars-gift-info">
+          <div class="stars-gift-title">
+            <span>Поддержать проект</span>
+          </div>
+          <div id="starsSupporterSub" class="stars-gift-sub">Развитие счётчика и новых разделов</div>
+        </div>
+        <button id="openStarsModalBtn" class="stars-gift-btn" type="button">⭐ Звёзды</button>
+      </div>
+
+      <div class="actions-stack">
+        <button id="shareBtn" class="glass-btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span>Поделиться карточкой прогресса</span>
+        </button>
+        <div id="toastText" class="status-toast"></div>
+      </div>
+
+      <footer class="author-footer" aria-label="Об авторе приложения">
+        <div class="author-footer-text">
+          Создано с душой • <span id="authorFooterName" class="author-footer-name">Автор NoSmoke</span>
+        </div>
+        <button id="openAuthorModalBtn" class="author-link-btn" type="button">Об авторе</button>
+      </footer>
+    </section>
+
+    <!-- Экран настроек / первичного старта -->
+    <section id="settingsView" class="card hidden">
+      <span id="onboardingBadge" class="hero-eyebrow hidden">Первый шаг</span>
+      <h1 id="settingsTitle" class="hero-title">Настройки счётчика</h1>
+      <p id="settingsSubtitle" class="hero-subtitle">Укажи дату отказа, привычный ритм и цену пачки — расчёт обновится сразу и сохранится на устройстве.</p>
+
+      <form id="settingsForm">
+        <div class="form-group">
+          <label class="form-label">Когда бросил курить (дата и время)</label>
+          <div class="date-picker-box">
+            <input id="quitDateOnlyInput" class="glass-input" type="date" required aria-label="Дата отказа" />
+            <input id="quitTimeOnlyInput" class="glass-input" type="time" required aria-label="Время отказа" />
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="preset-chip" data-preset="now">Только что</button>
+            <button type="button" class="preset-chip" data-preset="yesterday">Вчера</button>
+            <button type="button" class="preset-chip" data-preset="week">7 дней назад</button>
+            <button type="button" class="preset-chip" data-preset="month">30 дней назад</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cigsPerDayInput">Сколько сигарет в день выкуривал</label>
+          <input id="cigsPerDayInput" class="glass-input" type="number" min="1" max="200" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="packPriceInput">Цена одной пачки (₽)</label>
+          <input id="packPriceInput" class="glass-input" type="number" min="1" max="50000" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cigsInPackInput">Сигарет в пачке</label>
+          <input id="cigsInPackInput" class="glass-input" type="number" min="1" max="100" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="minsPerCigInput">Минут на одну сигарету (в среднем)</label>
+          <input id="minsPerCigInput" class="glass-input" type="number" min="1" max="60" step="1" required />
+        </div>
+
+        <div class="actions-stack">
+          <button class="glass-btn-primary" type="submit">Сохранить и запустить</button>
+          <button id="cancelSettingsBtn" class="glass-btn-secondary" type="button">Назад к счётчику</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Модальное окно «Об авторе» -->
+  <div id="authorModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="authorModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="authorModalTitle" style="margin:0;font-size:17px;font-weight:800;">Об авторе проекта</h2>
+        <button id="closeAuthorModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <p id="authorModalBio" style="margin:0;font-size:13px;line-height:1.48;color:var(--text-secondary);">
+        NoSmoke создан на личном опыте отказа от сигарет — чтобы каждый день и каждый сэкономленный рубль были перед глазами.
+      </p>
+      <div id="authorContactContainer" class="author-contact-box hidden">
+        <div>Связь / Telegram: <span id="authorContactValue" class="author-contact-value"></span></div>
+      </div>
+      <button id="openAuthorContactBtn" class="glass-btn-secondary hidden" type="button">Написать автору</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно выбора количества звёзд -->
+  <div id="starsModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="starsModalTitle">
+    <div class="modal-card stars-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="starsModalTitle" style="margin:0;font-size:17px;font-weight:800;">Поддержать проект</h2>
+        <button id="closeStarsModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;line-height:1.4;color:var(--text-secondary);">
+        Выберите сумму в Telegram Stars. Оплата проходит через встроенное окно Telegram.
+      </p>
+      <div class="stars-tiers">
+        <button type="button" class="star-tier-btn" data-stars="15">
+          <span class="star-tier-num">15 ⭐</span>
+          <span class="star-tier-label">Минимум</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="50">
+          <span class="star-tier-num">50 ⭐</span>
+          <span class="star-tier-label">Стандарт</span>
+        </button>
+        <button type="button" class="star-tier-btn" data-stars="150">
+          <span class="star-tier-num">150 ⭐</span>
+          <span class="star-tier-label">Максимум</span>
+        </button>
+      </div>
+      <div id="starsModalStatus" style="font-size:12px;font-weight:700;color:#34d399;min-height:16px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно карточки-скриншота достижений -->
+  <div id="shareCardModal" class="modal-backdrop hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="shareCardModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="shareCardModalTitle" style="margin:0;font-size:17px;font-weight:800;">Карточка достижений</h2>
+        <button id="closeShareCardModalBtn" class="glass-btn" type="button" style="padding:6px 11px;">Закрыть</button>
+      </div>
+      <div class="share-preview-wrap">
+        <img id="shareCardPreviewImg" class="share-preview-img" alt="Скриншот достижений NoSmoke" />
+      </div>
+      <div class="share-actions-row">
+        <button id="sendShareCardBtn" class="glass-btn-primary" type="button" style="padding:13px 12px;font-size:14px;">Отправить</button>
+        <button id="downloadShareCardBtn" class="glass-btn-secondary" type="button" style="padding:13px 12px;font-size:14px;">Скачать PNG</button>
+      </div>
+      <div id="shareCardStatus" style="font-size:12px;font-weight:700;color:#fdba74;min-height:16px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "nosmoke_settings_v4";
+    const ONBOARDED_KEY = "nosmoke_onboarded_v2";
+    const BOT_APP_LINK = "https://t.me/nosmokeapp";
+    const BOT_APP_HANDLE = "@nosmokeapp";
+    const INVITE_APP_NAME = "NoSmoke";
+
+    // Укажи своё имя/ник и при желании ссылку/контакт для связи (например, "@your_username" или "https://t.me/your_username")
+    const AUTHOR_INFO = {
+      name: "",
+      handle: "",
+      url: "",
+      bio: "NoSmoke создан на личном опыте отказа от сигарет — чтобы каждый день и каждый сэкономленный рубль были перед глазами."
+    };
+
+    const QUOTES = [
+      { text: "Каждый свободный час — это возвращённый ресурс для себя и своих дел." },
+      { text: "Тяга к сигарете — короткая волна. Она проходит, если не подкармливать её." },
+      { text: "Дышать полной грудью без дыма — комфорт, к которому быстро привыкаешь в плюс." },
+      { text: "Ты бросишь только тогда, когда захочешь этого по-настоящему.", fromAuthor: true },
+      { text: "Деньги, уходившие в дым, теперь работают на реальные покупки и поездки." },
+      { text: "Достаточно просто не делать первую затяжку сегодня." },
+      { text: "Организм перестраивается с первых часов — каждый тик таймера в твою пользу." },
+      { text: "Перекур редко решал задачу — чаще просто ставил дела на паузу." },
+      { text: "Спокойная голова без никотиновых качелей дороже любой пачки." },
+      { text: "Свобода от дыма сильнее всего чувствуется по утрам: просыпаешься легче." },
+      { text: "Небольшой шаг каждый день даёт крупный результат через неделю и месяц." },
+      { text: "Когда не нужно следить за запасом сигарет, исчезает лишняя мелкая суета." },
+      { text: "Сэкономленные рубли легко превратить в осязаемую покупку для себя." },
+      { text: "Если накрыло желание — выпей воды и смени обстановку на пару минут." },
+      { text: "Без сигарет ты ничего не теряешь — ты возвращаешь себе контроль." },
+      { text: "Каждый чистый день закрепляет новую норму: не курить становится проще." },
+      { text: "Сигарета не снимает стресс — она лишь снимает симптомы собственной нехватки." },
+      { text: "Ты любишь не саму затяжку, а то, что она на время выключает тревогу и тягу, которую сама же и создаёт." },
+      { text: "Сигарета - это твой самый тяжёлый наркотик, подаваемый под видом самого лёгкого.", fromAuthor: true },
+      { text: "Чистая одежда, свежее дыхание и нормальный сон — бонусы, которые чувствуешь сразу." },
+      { text: "Не нужно бороться с собой целый день — хватит одного решения прямо сейчас." },
+      { text: "Свобода от дыма начинается с момента, когда перестаёшь торговаться с собой." },
+      { text: "Каждый день без никотина делает следующую неделю заметно спокойнее." },
+      { text: "Твоя привычка — не приговор. Любой сценарий можно переписать." },
+      { text: "Минуты, которые раньше уходили на дым, теперь можно потратить с пользой или в покое." },
+      { text: "Настоящая бодрость приходит без дыма и резких спадов энергии." },
+      { text: "Уверенность растёт каждый раз, когда волна желания проходит мимо." },
+      { text: "Тебе не нужна пачка, чтобы перевести дух или собраться с мыслями." },
+      { text: "Счётчик тикает не ради цифр — он фиксирует твою новую точку опоры." },
+      { text: "Свежий воздух в салоне авто, дома и на прогулке быстро становится нормой." },
+      { text: "Маленькая победа сегодня складывается в большой личный результат." },
+      { text: "Отказ от сигарет — это подарок не только здоровью, но и личному бюджету." },
+      { text: "Когда не зависишь от зажигалки и перекуров, двигаться по делам проще." },
+      { text: "Никаких кальянов, никаких электронок. Только отказ раз и навсегда.", fromAuthor: true },
+      { text: "Желание закурить живёт всего пару минут — переждать его проще, чем кажется." },
+      { text: "Ты сильнее мимолетного импульса, который длится меньше одной песни." },
+      { text: "Новый ритм жизни без дыма приживается быстрее, если не драматизировать." },
+      { text: "Каждый сэкономленный рубль — это живой ресурс, а не пепел." },
+      { text: "Спокойный сон без ночных или утренних качелей — ощутимый плюс." },
+      { text: "Не обязательно быть идеальным — важно просто оставаться на выбранном курсе." },
+      { text: "Свобода от привычки чувствуется особенно ясно, когда вокруг кто-то курит." },
+      { text: "Твой выбор уже сделан — остаётся просто идти по нему день за днём." },
+      { text: "Ровное настроение без зависимости стоит куда больше короткого перекура." },
+      { text: "Пережитые триггеры теряют силу: то, что пугало вчера, завтра станет обычным." },
+      { text: "Сэкономленное время — это часы на отдых, хобби, дорогу и близких." },
+      { text: "Ты не отказываешься от радости — ты убираешь лишний балласт." },
+      { text: "Даже тяжёлый день без сигарет заканчивается честной победой над собой." },
+      { text: "Чем дальше от первой пачки, тем меньше места эта тема занимает в голове." },
+      { text: "Когда ты куришь, ты даже ешь быстрее, чтобы покурить, потому что конечное действие в этом смысле — не поесть, а покурить. Ты привык заканчивать любое действие курением и наконец-то свободен от этого.", fromAuthor: true },
+      { text: "Свежесть в голове и лёгкость в теле — лучший аргумент оставаться в строю." },
+      { text: "Не нужно ждать понедельника или особого знака — лучший момент уже идёт." },
+      { text: "Каждая неделя без дыма делает старую привычку всё более чужой." },
+      { text: "Контроль над своими решениями всегда ощущается лучше любой зависимости." },
+      { text: "Ты уже прошёл часть пути — нет смысла обнулять её ради одной затяжки." },
+      { text: "Чистое дыхание и ясная голова — хороший фундамент для любого дела." },
+      { text: "Главный итог каждого чистого дня — ощущение внутренней свободы." }
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function applyTelegramInsets() {
+      if (!tg) return;
+      try {
+        const topInset =
+          (tg.contentSafeAreaInset && Number(tg.contentSafeAreaInset.top)) ||
+          (tg.safeAreaInset && Number(tg.safeAreaInset.top)) ||
+          0;
+        if (topInset > 0) {
+          document.documentElement.style.setProperty("--tg-top-inset", `${topInset}px`);
+        }
+      } catch (e) {}
+    }
+
+    if (tg) {
+      tg.ready();
+      try {
+        tg.expand();
+        if (typeof tg.requestFullscreen === "function") {
+          tg.requestFullscreen();
+        }
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0b0c10");
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0b0c10");
+        applyTelegramInsets();
+        if (typeof tg.onEvent === "function") {
+          tg.onEvent("safeAreaChanged", applyTelegramInsets);
+          tg.onEvent("contentSafeAreaChanged", applyTelegramInsets);
+          tg.onEvent("viewportChanged", applyTelegramInsets);
+        }
+      } catch (e) {}
+    }
+
+    function triggerHaptic(type = "light") {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (type === "success" && tg.HapticFeedback.notificationOccurred) {
+          tg.HapticFeedback.notificationOccurred("success");
+        } else if (tg.HapticFeedback.impactOccurred) {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    function bindGlassSpring(el, hapticType = "light") {
+      if (!el) return;
+      const press = () => {
+        el.classList.add("is-tapped");
+        triggerHaptic(hapticType);
+      };
+      const release = () => {
+        el.classList.remove("is-tapped");
+      };
+      el.addEventListener("pointerdown", press, { passive: true });
+      el.addEventListener("pointerup", release, { passive: true });
+      el.addEventListener("pointercancel", release, { passive: true });
+      el.addEventListener("pointerleave", release, { passive: true });
+    }
+
+    function toLocalDateTimeParts(dateObj = new Date()) {
+      const offsetMs = dateObj.getTimezoneOffset() * 60000;
+      const localIso = new Date(dateObj.getTime() - offsetMs).toISOString();
+      return {
+        date: localIso.slice(0, 10),
+        time: localIso.slice(11, 16),
+        combined: localIso.slice(0, 16)
+      };
+    }
+
+    function loadSettings() {
+      const nowParts = toLocalDateTimeParts(new Date());
+      const defaults = {
+        quitAt: nowParts.combined,
+        cigsPerDay: 20,
+        packPrice: 180,
+        cigsInPack: 20,
+        minsPerCig: 5
+      };
+
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("nosmoke_settings_v2") ||
+          localStorage.getItem("nosmoke_settings_v1");
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function isFirstLaunch() {
+      try {
+        return !localStorage.getItem(ONBOARDED_KEY);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let settings = loadSettings();
+    let quoteIndex = 0;
+
+    const dashboardView = document.getElementById("dashboardView");
+    const settingsView = document.getElementById("settingsView");
+    const toggleViewBtn = document.getElementById("toggleViewBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const settingsForm = document.getElementById("settingsForm");
+    const saveSettingsBtn = settingsForm.querySelector('button[type="submit"]');
+    const prevQuoteBtn = document.getElementById("prevQuoteBtn");
+    const toggleAutoQuoteBtn = document.getElementById("toggleAutoQuoteBtn");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const playIcon = document.getElementById("playIcon");
+    const nextQuoteBtn = document.getElementById("nextQuoteBtn");
+    const quoteStage = document.getElementById("quoteStage");
+    const quoteProgressTrack = document.getElementById("quoteProgressTrack");
+    const quoteProgressFill = document.getElementById("quoteProgressFill");
+    const shareBtn = document.getElementById("shareBtn");
+    const toastText = document.getElementById("toastText");
+    const midQuoteStrip = document.getElementById("midQuoteStrip");
+    const authorBadge = document.getElementById("authorBadge");
+
+    const onboardingBadge = document.getElementById("onboardingBadge");
+    const settingsTitle = document.getElementById("settingsTitle");
+    const settingsSubtitle = document.getElementById("settingsSubtitle");
+
+    const quitDateOnlyInput = document.getElementById("quitDateOnlyInput");
+    const quitTimeOnlyInput = document.getElementById("quitTimeOnlyInput");
+    const cigsPerDayInput = document.getElementById("cigsPerDayInput");
+    const packPriceInput = document.getElementById("packPriceInput");
+    const cigsInPackInput = document.getElementById("cigsInPackInput");
+    const minsPerCigInput = document.getElementById("minsPerCigInput");
+
+    bindGlassSpring(toggleViewBtn, "light");
+    bindGlassSpring(cancelSettingsBtn, "light");
+    bindGlassSpring(saveSettingsBtn, "success");
+    bindGlassSpring(prevQuoteBtn, "light");
+    bindGlassSpring(toggleAutoQuoteBtn, "light");
+    bindGlassSpring(nextQuoteBtn, "light");
+    bindGlassSpring(shareBtn, "medium");
+
+    function setDateTimeInputsFromString(dtStr) {
+      const parsed = new Date(dtStr);
+      const parts = toLocalDateTimeParts(Number.isFinite(parsed.getTime()) ? parsed : new Date());
+      quitDateOnlyInput.value = parts.date;
+      quitTimeOnlyInput.value = parts.time;
+    }
+
+    function getCombinedDateTimeFromInputs() {
+      const d = quitDateOnlyInput.value;
+      const t = quitTimeOnlyInput.value || "00:00";
+      if (!d) return toLocalDateTimeParts(new Date()).combined;
+      return `${d}T${t}`;
+    }
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        triggerHaptic("light");
+        const mode = chip.getAttribute("data-preset");
+        const target = new Date();
+        if (mode === "yesterday") target.setDate(target.getDate() - 1);
+        if (mode === "week") target.setDate(target.getDate() - 7);
+        if (mode === "month") target.setDate(target.getDate() - 30);
+        const parts = toLocalDateTimeParts(target);
+        quitDateOnlyInput.value = parts.date;
+        quitTimeOnlyInput.value = parts.time;
+      });
+    });
+
+    function fillSettingsForm() {
+      setDateTimeInputsFromString(settings.quitAt);
+      cigsPerDayInput.value = settings.cigsPerDay;
+      packPriceInput.value = settings.packPrice;
+      cigsInPackInput.value = settings.cigsInPack;
+      minsPerCigInput.value = settings.minsPerCig;
+    }
+
+    function applyOnboardingUI(onboardingMode) {
+      onboardingBadge.classList.toggle("hidden", !onboardingMode);
+      toggleViewBtn.classList.toggle("hidden", onboardingMode);
+      cancelSettingsBtn.classList.toggle("hidden", onboardingMode);
+
+      if (onboardingMode) {
+        settingsTitle.textContent = "Давай настроим отсчёт";
+        settingsSubtitle.textContent = "Укажи дату отказа, привычный ритм и цену пачки — после этого запустится твой персональный счётчик.";
+      } else {
+        settingsTitle.textContent = "Настройки счётчика";
+        settingsSubtitle.textContent = "Укажи свои параметры — расчёт обновится сразу и сохранится на устройстве.";
+      }
+    }
+
+    function showView(viewName, onboardingMode = false) {
+      const isSettings = viewName === "settings";
+      settingsView.classList.toggle("hidden", !isSettings);
+      dashboardView.classList.toggle("hidden", isSettings);
+      toggleViewBtn.textContent = isSettings ? "Счётчик" : "Настройки";
+
+      if (isSettings) {
+        fillSettingsForm();
+        applyOnboardingUI(onboardingMode);
+      }
+    }
+
+    function applyQuoteMeta(item) {
+      const isAuthor = Boolean(item && item.fromAuthor);
+      if (authorBadge) authorBadge.classList.toggle("hidden", !isAuthor);
+      if (midQuoteStrip) midQuoteStrip.classList.toggle("is-author", isAuthor);
+    }
+
+    function updateQuoteProgress(idx) {
+      if (!quoteProgressFill) return;
+      const pct = ((idx + 1) / QUOTES.length) * 100;
+      quoteProgressFill.style.width = `${Math.max(4, pct)}%`;
+    }
+
+    function renderQuote(direction = 0) {
+      const quoteEl = document.getElementById("quoteText");
+      const counterEl = document.getElementById("quoteCounter");
+      if (!quoteEl) return;
+
+      const idx = ((quoteIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+      const item = QUOTES[idx];
+
+      if (counterEl) {
+        counterEl.textContent = `${idx + 1} / ${QUOTES.length}`;
+        if (direction !== 0) {
+          counterEl.classList.add("pulse");
+          setTimeout(() => counterEl.classList.remove("pulse"), 240);
+        }
+      }
+
+      updateQuoteProgress(idx);
+
+      if (direction !== 0) {
+        const outClass = direction > 0 ? "slide-out-left" : "slide-out-right";
+        const inClass = direction > 0 ? "slide-in-from-right" : "slide-in-from-left";
+        quoteEl.classList.add(outClass);
+        setTimeout(() => {
+          quoteEl.textContent = item.text;
+          applyQuoteMeta(item);
+          quoteEl.classList.remove("slide-out-left", "slide-out-right");
+          quoteEl.classList.add(inClass);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              quoteEl.classList.remove("slide-in-from-right", "slide-in-from-left");
+            });
+          });
+        }, 125);
+      } else {
+        quoteEl.textContent = item.text;
+        applyQuoteMeta(item);
+      }
+    }
+
+    function stepQuote(delta, manual = false) {
+      quoteIndex = (quoteIndex + delta + QUOTES.length) % QUOTES.length;
+      renderQuote(delta > 0 ? 1 : -1);
+      if (manual && typeof nudgeAutoQuotes === "function") {
+        nudgeAutoQuotes();
+      }
+    }
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastText.textContent = "";
+      }, 2800);
+    }
+
+    function computeStats() {
+      const startMs = new Date(settings.quitAt).getTime();
+      const nowMs = Date.now();
+      const diffSec = Number.isFinite(startMs) ? Math.max(0, Math.floor((nowMs - startMs) / 1000)) : 0;
+
+      const days = Math.floor(diffSec / 86400);
+      const hours = Math.floor((diffSec % 86400) / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+
+      const elapsedDays = diffSec / 86400;
+      const cigsAvoided = elapsedDays * settings.cigsPerDay;
+      const packsAvoided = cigsAvoided / Math.max(1, settings.cigsInPack);
+      const moneySaved = packsAvoided * settings.packPrice;
+      const savedMinutes = cigsAvoided * settings.minsPerCig;
+
+      const milestones = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730];
+      let nextGoal = milestones.find((m) => diffSec < m * 86400);
+      if (!nextGoal) {
+        nextGoal = (Math.floor(days / 365) + 1) * 365;
+      }
+      const remainingSec = Math.max(0, nextGoal * 86400 - diffSec);
+      const remDays = Math.ceil(remainingSec / 86400);
+
+      let formattedStart = "";
+      if (Number.isFinite(startMs)) {
+        formattedStart = new Date(startMs).toLocaleString("ru-RU", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      return {
+        days,
+        hours,
+        mins,
+        secs,
+        moneyText: `${Math.floor(moneySaved).toLocaleString("ru-RU")} ₽`,
+        cigsText: Math.floor(cigsAvoided).toLocaleString("ru-RU"),
+        packsText: `${packsAvoided.toFixed(1)} пачек`,
+        savedTimeText: savedMinutes < 60 ? `${Math.floor(savedMinutes)} мин` : `${(savedMinutes / 60).toFixed(1)} ч`,
+        milestoneText: `${remDays} дн`,
+        milestoneGoalText: `цель: ${nextGoal} дн`,
+        formattedStart
+      };
+    }
+
+    function updateCounter() {
+      const s = computeStats();
+
+      document.getElementById("daysVal").textContent = String(s.days);
+      document.getElementById("hoursVal").textContent = String(s.hours).padStart(2, "0");
+      document.getElementById("minsVal").textContent = String(s.mins).padStart(2, "0");
+      document.getElementById("secsVal").textContent = String(s.secs).padStart(2, "0");
+
+      document.getElementById("moneyVal").textContent = s.moneyText;
+      document.getElementById("cigsVal").textContent = s.cigsText;
+      document.getElementById("packsSub").textContent = s.packsText;
+      document.getElementById("savedTimeVal").textContent = s.savedTimeText;
+      document.getElementById("milestoneVal").textContent = s.milestoneText;
+      document.getElementById("milestoneSub").textContent = s.milestoneGoalText;
+
+      if (s.formattedStart) {
+        document.getElementById("startDateText").textContent = `Без сигарет с ${s.formattedStart}`;
+      }
+    }
+
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      settings = {
+        quitAt: getCombinedDateTimeFromInputs(),
+        cigsPerDay: Math.max(1, Number(cigsPerDayInput.value) || 20),
+        packPrice: Math.max(1, Number(packPriceInput.value) || 180),
+        cigsInPack: Math.max(1, Number(cigsInPackInput.value) || 20),
+        minsPerCig: Math.max(1, Number(minsPerCigInput.value) || 5)
+      };
+
+      persistSettings(settings);
+
+      applyOnboardingUI(false);
+      updateCounter();
+      showView("dashboard", false);
+      showToast("Настройки сохранены");
+    });
+
+    toggleViewBtn.addEventListener("click", () => {
+      const isSettingsOpen = !settingsView.classList.contains("hidden");
+      showView(isSettingsOpen ? "dashboard" : "settings", false);
+    });
+
+    cancelSettingsBtn.addEventListener("click", () => showView("dashboard", false));
+
+    prevQuoteBtn.addEventListener("click", () => stepQuote(-1, true));
+    nextQuoteBtn.addEventListener("click", () => stepQuote(1, true));
+
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeActive = false;
+
+    if (quoteStage) {
+      quoteStage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || e.touches.length === 0) return;
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+          swipeActive = true;
+        },
+        { passive: true }
+      );
+
+      quoteStage.addEventListener(
+        "touchend",
+        (e) => {
+          if (!swipeActive || !e.changedTouches || e.changedTouches.length === 0) return;
+          swipeActive = false;
+          const dx = e.changedTouches[0].clientX - swipeStartX;
+          const dy = e.changedTouches[0].clientY - swipeStartY;
+          if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            triggerHaptic("light");
+            if (dx < 0) {
+              stepQuote(1, true);
+            } else {
+              stepQuote(-1, true);
+            }
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    if (quoteProgressTrack) {
+      const jumpByClientX = (clientX) => {
+        const rect = quoteProgressTrack.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const targetIdx = Math.min(QUOTES.length - 1, Math.floor(ratio * QUOTES.length));
+        const prevIdx = quoteIndex;
+        quoteIndex = targetIdx;
+        renderQuote(targetIdx >= prevIdx ? 1 : -1);
+        nudgeAutoQuotes();
+        triggerHaptic("light");
+      };
+
+      quoteProgressTrack.addEventListener("click", (e) => jumpByClientX(e.clientX));
+      quoteProgressTrack.addEventListener(
+        "touchmove",
+        (e) => {
+          if (e.touches && e.touches.length > 0) {
+            jumpByClientX(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    // Генерация скриншота-карточки достижений в тёмном стиле (Canvas 2x)
+    function renderAchievementSnapshotCanvas() {
+      const s = computeStats();
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Тёмный обсидиановый фон
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#0a0b0e");
+      bgGrad.addColorStop(0.5, "#0e1016");
+      bgGrad.addColorStop(1, "#090a0d");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Декоративные световые пятна
+      const orb1 = ctx.createRadialGradient(180, 160, 20, 180, 160, 420);
+      orb1.addColorStop(0, "rgba(16, 185, 129, 0.22)");
+      orb1.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, W, H);
+
+      const orb2 = ctx.createRadialGradient(900, 1160, 20, 900, 1160, 460);
+      orb2.addColorStop(0, "rgba(244, 63, 94, 0.20)");
+      orb2.addColorStop(1, "rgba(244, 63, 94, 0)");
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 64;
+
+      // Верхняя плашка бренда NoSmoke
+      drawRoundRect(ctx, pad, 56, 250, 66, 33);
+      ctx.fillStyle = "rgba(24, 28, 38, 0.94)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(pad + 34, 89, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+
+      ctx.fillStyle = "#f5f7fa";
+      ctx.font = "800 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("NoSmoke", pad + 58, 90);
+
+      // Справа сверху — подпись
+      ctx.fillStyle = "#9aa3b2";
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Счётчик свободы", W - pad, 90);
+
+      // Главная Hero-карточка
+      const heroY = 152;
+      const heroH = 440;
+      drawRoundRect(ctx, pad, heroY, W - pad * 2, heroH, 48);
+      const heroGrad = ctx.createLinearGradient(pad, heroY, pad, heroY + heroH);
+      heroGrad.addColorStop(0, "#1a1e29");
+      heroGrad.addColorStop(1, "#12151d");
+      ctx.fillStyle = heroGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+      ctx.stroke();
+
+      // Бейдж «ЧИСТОЕ ДЫХАНИЕ»
+      const badgeW = 310;
+      const badgeX = (W - badgeW) / 2;
+      drawRoundRect(ctx, badgeX, heroY + 34, badgeW, 48, 24);
+      ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.42)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#34d399";
+      ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ЧИСТОЕ ДЫХАНИЕ", W / 2, heroY + 59);
+
+      // Заголовок и дата старта
+      ctx.fillStyle = "#f5f7fa";
+      ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("Свобода от сигарет", W / 2, heroY + 130);
+
+      ctx.fillStyle = "#9aa3b2";
+      ctx.font = "600 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(s.formattedStart ? `Без сигарет с ${s.formattedStart}` : "Отсчёт запущен", W / 2, heroY + 180);
+
+      // 4 блока таймера (Дни, Часы, Минуты, Секунды)
+      const boxGap = 20;
+      const innerPad = 36;
+      const boxW = (W - pad * 2 - innerPad * 2 - boxGap * 3) / 4;
+      const boxH = 176;
+      const boxY = heroY + 224;
+      const timerItems = [
+        { val: String(s.days), label: "дней", highlight: true },
+        { val: String(s.hours).padStart(2, "0"), label: "часов", highlight: false },
+        { val: String(s.mins).padStart(2, "0"), label: "минут", highlight: false },
+        { val: String(s.secs).padStart(2, "0"), label: "секунд", highlight: false }
+      ];
+
+      timerItems.forEach((item, i) => {
+        const bx = pad + innerPad + i * (boxW + boxGap);
+        drawRoundRect(ctx, bx, boxY, boxW, boxH, 30);
+        if (item.highlight) {
+          const dGrad = ctx.createLinearGradient(bx, boxY, bx, boxY + boxH);
+          dGrad.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+          dGrad.addColorStop(1, "rgba(16, 185, 129, 0.10)");
+          ctx.fillStyle = dGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.50)";
+        } else {
+          ctx.fillStyle = "#202531";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        }
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = item.highlight ? "#34d399" : "#f5f7fa";
+        ctx.font = item.highlight
+          ? "800 54px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          : "800 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.val, bx + boxW / 2, boxY + 74);
+
+        ctx.fillStyle = item.highlight ? "#6ee7b7" : "#9aa3b2";
+        ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(item.label, bx + boxW / 2, boxY + 132);
+      });
+
+      // Сетка 2x2 главных достижений
+      const gridY = heroY + heroH + 28;
+      const gridGap = 24;
+      const cardW = (W - pad * 2 - gridGap) / 2;
+      const cardH = 220;
+
+      const metricCards = [
+        {
+          title: "Сэкономлено",
+          value: s.moneyText,
+          sub: "осталось в кармане",
+          valColor: "#34d399"
+        },
+        {
+          title: "Не выкурено",
+          value: s.cigsText,
+          sub: s.packsText,
+          valColor: "#fbbf24"
+        },
+        {
+          title: "Время на перекуры",
+          value: s.savedTimeText,
+          sub: "возвращено себе",
+          valColor: "#38bdf8"
+        },
+        {
+          title: "До рубежа",
+          value: s.milestoneText,
+          sub: s.milestoneGoalText,
+          valColor: "#c084fc"
+        }
+      ];
+
+      metricCards.forEach((mc, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = pad + col * (cardW + gridGap);
+        const cy = gridY + row * (cardH + gridGap);
+
+        drawRoundRect(ctx, cx, cy, cardW, cardH, 36);
+        const mGrad = ctx.createLinearGradient(cx, cy, cx, cy + cardH);
+        mGrad.addColorStop(0, "#1a1e29");
+        mGrad.addColorStop(1, "#13161e");
+        ctx.fillStyle = mGrad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#f5f7fa";
+        ctx.font = "700 25px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.title, cx + 32, cy + 52);
+
+        ctx.fillStyle = mc.valColor;
+        ctx.font = "800 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.value, cx + 32, cy + 120);
+
+        ctx.fillStyle = "#9aa3b2";
+        ctx.font = "600 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(mc.sub, cx + 32, cy + 174);
+      });
+
+      // Нижний блок со ссылкой в оранжево-пурпурном градиенте
+      const footerY = gridY + cardH * 2 + gridGap + 30;
+      const footerH = 160;
+      drawRoundRect(ctx, pad, footerY, W - pad * 2, footerH, 38);
+      const footGrad = ctx.createLinearGradient(pad, footerY, W - pad, footerY + footerH);
+      footGrad.addColorStop(0, "#ff7e29");
+      footGrad.addColorStop(0.52, "#f43f5e");
+      footGrad.addColorStop(1, "#c026d3");
+      ctx.fillStyle = footGrad;
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+      ctx.font = "700 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(`Запусти свой счётчик ${INVITE_APP_NAME} в Telegram:`, pad + 36, footerY + 56);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      const authorPart = AUTHOR_INFO.name
+        ? `  •  автор: ${AUTHOR_INFO.name}${AUTHOR_INFO.handle ? ` (${AUTHOR_INFO.handle})` : ""}`
+        : (AUTHOR_INFO.handle ? `  •  ${AUTHOR_INFO.handle}` : "");
+      ctx.fillText(`${INVITE_APP_NAME}  •  ${BOT_APP_HANDLE}${authorPart}`, pad + 36, footerY + 108);
+
+      return canvas;
+    }
+
+    let latestShareDataUrl = "";
+    let latestShareBlob = null;
+
+    function openShareCardModal() {
+      const modal = document.getElementById("shareCardModal");
+      const img = document.getElementById("shareCardPreviewImg");
+      const statusEl = document.getElementById("shareCardStatus");
+      if (!modal || !img) return;
+
+      const canvas = renderAchievementSnapshotCanvas();
+      latestShareDataUrl = canvas.toDataURL("image/png");
+      img.src = latestShareDataUrl;
+      if (statusEl) statusEl.textContent = "";
+
+      canvas.toBlob((blob) => {
+        latestShareBlob = blob;
+      }, "image/png");
+
+      modal.classList.remove("hidden");
+      modal.style.display = "flex";
+      triggerHaptic("medium");
+    }
+
+    function closeShareCardModal() {
+      const modal = document.getElementById("shareCardModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+      triggerHaptic("light");
+    }
+
+    function downloadPngFallback(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function handleSendShareCard() {
+      const statusEl = document.getElementById("shareCardStatus");
+      const s = computeStats();
+      const authorCredit = AUTHOR_INFO.name || AUTHOR_INFO.handle
+        ? `
+Автор приложения: ${[AUTHOR_INFO.name, AUTHOR_INFO.handle].filter(Boolean).join(" ")}`
+        : "";
+      const caption = `Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, не выкурено ${s.cigsText} шт., сэкономлено ${s.moneyText}.${authorCredit}
+Присоединяйся к ${INVITE_APP_NAME}: ${BOT_APP_LINK}`;
+
+      try {
+        let blob = latestShareBlob;
+        if (!blob && latestShareDataUrl) {
+          const res = await fetch(latestShareDataUrl);
+          blob = await res.blob();
+        }
+
+        if (blob && navigator.share) {
+          const file = new File([blob], `nosmoke-${s.days}d.png`, { type: "image/png" });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: "NoSmoke — Мои достижения",
+              text: caption,
+              files: [file]
+            });
+            triggerHaptic("success");
+            if (statusEl) statusEl.textContent = "Карточка отправлена!";
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      // Если системный шаринг файлов в WebView недоступен — сохраняем PNG и открываем шеринг со ссылкой на бота
+      if (latestShareDataUrl) {
+        downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
+      }
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_APP_LINK)}&text=${encodeURIComponent(`Мой прогресс в ${INVITE_APP_NAME}: ${s.days} дн. без сигарет, сэкономлено ${s.moneyText}! Запусти свой счётчик в ${INVITE_APP_NAME}:`)}`;
+        tg.openTelegramLink(tgShareUrl);
+        if (statusEl) statusEl.textContent = "Карточка сохранена, открыто окно отправки в Telegram.";
+      } else if (statusEl) {
+        statusEl.textContent = "Изображение сохранено на устройство — можно прикрепить в любой чат.";
+      }
+    }
+
+    shareBtn.addEventListener("click", () => {
+      openShareCardModal();
+    });
+
+    const closeShareCardModalBtn = document.getElementById("closeShareCardModalBtn");
+    const sendShareCardBtn = document.getElementById("sendShareCardBtn");
+    const downloadShareCardBtn = document.getElementById("downloadShareCardBtn");
+    const shareCardModal = document.getElementById("shareCardModal");
+
+    bindGlassSpring(closeShareCardModalBtn, "light");
+    bindGlassSpring(sendShareCardBtn, "success");
+    bindGlassSpring(downloadShareCardBtn, "medium");
+
+    if (closeShareCardModalBtn) {
+      closeShareCardModalBtn.addEventListener("click", closeShareCardModal);
+    }
+    if (shareCardModal) {
+      shareCardModal.addEventListener("click", (e) => {
+        if (e.target === shareCardModal) closeShareCardModal();
+      });
+    }
+    if (sendShareCardBtn) {
+      sendShareCardBtn.addEventListener("click", handleSendShareCard);
+    }
+    if (downloadShareCardBtn) {
+      downloadShareCardBtn.addEventListener("click", () => {
+        const s = computeStats();
+        if (latestShareDataUrl) {
+          downloadPngFallback(latestShareDataUrl, `nosmoke-${s.days}d.png`);
+          triggerHaptic("success");
+          const statusEl = document.getElementById("shareCardStatus");
+          if (statusEl) statusEl.textContent = "PNG-карточка сохранена в загрузки.";
+        }
+      });
+    }
+
+    function persistSettings(nextSettings) {
+      const serialized = JSON.stringify(nextSettings);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(ONBOARDED_KEY, "1");
+      } catch (err) {}
+
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === "function") {
+        try {
+          tg.CloudStorage.setItem(STORAGE_KEY, serialized, () => {});
+          tg.CloudStorage.setItem(ONBOARDED_KEY, "1", () => {});
+        } catch (err) {}
+      }
+    }
+
+    function syncFromCloudStorage() {
+      if (!tg || !tg.CloudStorage || typeof tg.CloudStorage.getItems !== "function") return;
+      try {
+        tg.CloudStorage.getItems([STORAGE_KEY, ONBOARDED_KEY], (err, values) => {
+          if (err || !values) return;
+          let changed = false;
+          if (values[STORAGE_KEY]) {
+            try {
+              const cloudParsed = JSON.parse(values[STORAGE_KEY]);
+              settings = { ...settings, ...cloudParsed };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+              changed = true;
+            } catch (e) {}
+          }
+          if (values[ONBOARDED_KEY]) {
+            localStorage.setItem(ONBOARDED_KEY, "1");
+          }
+          if (changed) {
+            fillSettingsForm();
+            updateCounter();
+            showView("dashboard", false);
+          }
+        });
+      } catch (err) {}
+    }
+
+    fillSettingsForm();
+    renderQuote(false);
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    const AUTO_QUOTE_INTERVAL_MS = 5000;
+    let autoQuoteTimer = null;
+    let isAutoPaused = false;
+
+    function updatePauseUI() {
+      if (toggleAutoQuoteBtn) {
+        toggleAutoQuoteBtn.classList.toggle("is-paused", isAutoPaused);
+        toggleAutoQuoteBtn.setAttribute(
+          "aria-label",
+          isAutoPaused ? "Возобновить автопрокрутку" : "Пауза автопрокрутки"
+        );
+      }
+      if (pauseIcon) pauseIcon.classList.toggle("hidden", isAutoPaused);
+      if (playIcon) playIcon.classList.toggle("hidden", !isAutoPaused);
+      if (midQuoteStrip) midQuoteStrip.classList.toggle("is-auto-paused", isAutoPaused);
+    }
+
+    function stopAutoQuotes() {
+      if (autoQuoteTimer) {
+        clearInterval(autoQuoteTimer);
+        autoQuoteTimer = null;
+      }
+    }
+
+    function startAutoQuotes() {
+      stopAutoQuotes();
+      if (isAutoPaused) return;
+      autoQuoteTimer = setInterval(() => {
+        const isDashboardVisible = !dashboardView.classList.contains("hidden");
+        if (isDashboardVisible && !document.hidden && !isAutoPaused) {
+          stepQuote(1);
+        }
+      }, AUTO_QUOTE_INTERVAL_MS);
+    }
+
+    function nudgeAutoQuotes() {
+      if (!isAutoPaused) {
+        startAutoQuotes();
+      }
+    }
+
+    if (toggleAutoQuoteBtn) {
+      toggleAutoQuoteBtn.addEventListener("click", () => {
+        isAutoPaused = !isAutoPaused;
+        updatePauseUI();
+        if (isAutoPaused) {
+          stopAutoQuotes();
+        } else {
+          startAutoQuotes();
+        }
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAutoQuotes();
+      } else if (!isAutoPaused) {
+        startAutoQuotes();
+      }
+    });
+
+    updatePauseUI();
+
+    if (isFirstLaunch()) {
+      showView("settings", true);
+    } else {
+      showView("dashboard", false);
+    }
+
+    // Счётчик уникальных пользователей через Google Apps Script Web App
+    // Вставь сюда ПОЛНУЮ ссылку веб-приложения вида: https://script.google.com/macros/s/....../exec
+    const ANALYTICS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyr2bc-tkUCa7EX--SrhpBHw_HtWiucGRTto9nokda-TgcCb0y2JuJ3BgakYQR15kqxtQ/exec";
+    const USERS_COUNT_CACHE_KEY = "nosmoke_global_users_v1";
+
+    function renderCachedUsersCount() {
+      const el = document.getElementById("globalUsersCount");
+      if (!el) return;
+      try {
+        const cached = localStorage.getItem(USERS_COUNT_CACHE_KEY);
+        if (cached !== null && Number.isFinite(Number(cached))) {
+          el.textContent = Number(cached).toLocaleString("ru-RU");
+        }
+      } catch (e) {}
+    }
+
+    function setGlobalUsersCount(count) {
+      const el = document.getElementById("globalUsersCount");
+      const num = Number(count);
+      if (!Number.isFinite(num) || num < 0) return;
+      const rounded = Math.floor(num);
+      try {
+        localStorage.setItem(USERS_COUNT_CACHE_KEY, String(rounded));
+      } catch (e) {}
+      if (el) {
+        el.textContent = rounded.toLocaleString("ru-RU");
+      }
+    }
+
+    function getOrCreateAnonId() {
+      const key = "nosmoke_anon_id_v1";
+      try {
+        const existing = localStorage.getItem(key);
+        if (existing) return existing;
+        const created = "u_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(key, created);
+        return created;
+      } catch (e) {
+        return "u_local";
+      }
+    }
+
+    async function trackAppOpen() {
+      renderCachedUsersCount();
+      if (!ANALYTICS_WEBHOOK_URL) return;
+
+      const cleanUrl = ANALYTICS_WEBHOOK_URL.trim();
+      if (!cleanUrl.startsWith("https://script.google.com/macros/s/")) return;
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const uid = tgUser && tgUser.id ? String(tgUser.id) : getOrCreateAnonId();
+
+      try {
+        const sep = cleanUrl.indexOf("?") === -1 ? "?" : "&";
+        const endpoint = `${cleanUrl}${sep}uid=${encodeURIComponent(uid)}`;
+        const resp = await fetch(endpoint, { method: "GET", redirect: "follow" });
+        if (!resp.ok) return;
+        const text = await resp.text();
+        const data = JSON.parse(text);
+        if (data && typeof data.count !== "undefined") {
+          setGlobalUsersCount(data.count);
+        }
+      } catch (e) {}
+    }
+
+    syncFromCloudStorage();
+    trackAppOpen();
+
+    // Поддержка через Telegram Stars (XTR)
+    const INVOICE_ENDPOINT_URL = "";
+    const STARS_INVOICE_LINKS = {
+      15: "https://t.me/$7r7x5c132UiiGQAAl3EvASm0zcM",
+      50: "https://t.me/$aOZpBc132UijGQAADoi4K-JUpPE",
+      150: "https://t.me/$f6QvMs132UikGQAADnKkvOjk68M"
+    };
+    const STARS_TOTAL_KEY = "nosmoke_stars_gifted_v1";
+
+    function getTotalGiftedStars() {
+      try {
+        return Number(localStorage.getItem(STARS_TOTAL_KEY) || "0") || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function addGiftedStars(amount) {
+      const nextTotal = getTotalGiftedStars() + amount;
+      try {
+        localStorage.setItem(STARS_TOTAL_KEY, String(nextTotal));
+      } catch (e) {}
+      refreshStarsBadge();
+    }
+
+    function refreshStarsBadge() {
+      const starsSupporterSub = document.getElementById("starsSupporterSub");
+      const total = getTotalGiftedStars();
+      if (starsSupporterSub && total > 0) {
+        starsSupporterSub.textContent = `Спасибо! Подарено звёзд: ${total} ⭐`;
+      }
+    }
+
+    function openStarsModal() {
+      const modal = document.getElementById("starsModal");
+      const statusEl = document.getElementById("starsModalStatus");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.style.display = "flex";
+      if (statusEl) statusEl.textContent = "";
+      triggerHaptic("medium");
+    }
+
+    function closeStarsModal() {
+      const modal = document.getElementById("starsModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+      triggerHaptic("light");
+    }
+
+    async function resolveInvoiceLink(starsAmount) {
+      if (STARS_INVOICE_LINKS[starsAmount]) {
+        return STARS_INVOICE_LINKS[starsAmount];
+      }
+      if (!INVOICE_ENDPOINT_URL) return "";
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const resp = await fetch(INVOICE_ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stars: starsAmount,
+          currency: "XTR",
+          userId: tgUser && tgUser.id ? tgUser.id : null,
+          username: tgUser && tgUser.username ? tgUser.username : ""
+        })
+      });
+      if (!resp.ok) throw new Error("Invoice request failed");
+      const data = await resp.json();
+      return data && data.invoiceLink ? data.invoiceLink : "";
+    }
+
+    async function handleGiftStars(starsAmount) {
+      const statusEl = document.getElementById("starsModalStatus");
+      triggerHaptic("medium");
+      if (statusEl) statusEl.textContent = "Готовим счёт в звёздах...";
+
+      try {
+        const invoiceLink = await resolveInvoiceLink(starsAmount);
+        if (!invoiceLink) {
+          if (statusEl) {
+            statusEl.textContent =
+              "Подключи бота (createInvoiceLink с XTR) и вставь ссылку в STARS_INVOICE_LINKS или INVOICE_ENDPOINT_URL.";
+          }
+          return;
+        }
+
+        if (tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(invoiceLink, (status) => {
+            if (status === "paid") {
+              addGiftedStars(starsAmount);
+              triggerHaptic("success");
+              closeStarsModal();
+              showToast(`Спасибо за поддержку! Отправлено ${starsAmount} ⭐`);
+            } else if (status === "cancelled") {
+              if (statusEl) statusEl.textContent = "Оплата отменена.";
+            } else if (statusEl) {
+              statusEl.textContent = "Статус оплаты: " + status;
+            }
+          });
+        } else if (statusEl) {
+          statusEl.textContent = "Открой приложение внутри Telegram, чтобы оплатить звёздами.";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Не удалось открыть счёт. Проверь ссылку бота/сервера.";
+        }
+      }
+    }
+
+    function bindStarsEvents() {
+      const openBtn = document.getElementById("openStarsModalBtn");
+      const closeBtn = document.getElementById("closeStarsModalBtn");
+      const modal = document.getElementById("starsModal");
+
+      if (openBtn && !openBtn.dataset.starsBound) {
+        openBtn.dataset.starsBound = "1";
+        bindGlassSpring(openBtn, "medium");
+        openBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openStarsModal();
+        });
+      }
+
+      if (closeBtn && !closeBtn.dataset.starsBound) {
+        closeBtn.dataset.starsBound = "1";
+        bindGlassSpring(closeBtn, "light");
+        closeBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeStarsModal();
+        });
+      }
+
+      if (modal && !modal.dataset.starsBound) {
+        modal.dataset.starsBound = "1";
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeStarsModal();
+        });
+      }
+
+      document.querySelectorAll(".star-tier-btn").forEach((btn) => {
+        if (!btn.dataset.starsBound) {
+          btn.dataset.starsBound = "1";
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const amount = Number(btn.getAttribute("data-stars") || "15");
+            handleGiftStars(amount);
+          });
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        bindStarsEvents();
+        refreshStarsBadge();
+      });
+    } else {
+      bindStarsEvents();
+      refreshStarsBadge();
+    }
+
+    function applyAuthorInfo() {
+      const footerNameEl = document.getElementById("authorFooterName");
+      const bioEl = document.getElementById("authorModalBio");
+      const contactBox = document.getElementById("authorContactContainer");
+      const contactVal = document.getElementById("authorContactValue");
+      const contactBtn = document.getElementById("openAuthorContactBtn");
+
+      const displayAuthor = AUTHOR_INFO.name || AUTHOR_INFO.handle || "Автор NoSmoke";
+      if (footerNameEl) footerNameEl.textContent = displayAuthor;
+      if (bioEl && AUTHOR_INFO.bio) bioEl.textContent = AUTHOR_INFO.bio;
+
+      const contactText = [AUTHOR_INFO.name, AUTHOR_INFO.handle, AUTHOR_INFO.url].filter(Boolean).join(" • ");
+      if (contactBox && contactVal && contactText) {
+        contactVal.textContent = contactText;
+        contactBox.classList.remove("hidden");
+      }
+
+      const linkTarget = AUTHOR_INFO.url
+        ? AUTHOR_INFO.url
+        : (AUTHOR_INFO.handle && AUTHOR_INFO.handle.startsWith("@")
+            ? `https://t.me/${AUTHOR_INFO.handle.slice(1)}`
+            : "");
+
+      if (contactBtn && linkTarget) {
+        contactBtn.classList.remove("hidden");
+        bindGlassSpring(contactBtn, "light");
+        contactBtn.addEventListener("click", () => {
+          if (tg && typeof tg.openTelegramLink === "function" && linkTarget.includes("t.me/")) {
+            tg.openTelegramLink(linkTarget);
+          } else if (tg && typeof tg.openLink === "function") {
+            tg.openLink(linkTarget);
+          } else {
+            window.open(linkTarget, "_blank", "noopener,noreferrer");
+          }
+        });
+      }
+    }
+
+    const openAuthorModalBtn = document.getElementById("openAuthorModalBtn");
+    const closeAuthorModalBtn = document.getElementById("closeAuthorModalBtn");
+    const authorModal = document.getElementById("authorModal");
+
+    bindGlassSpring(openAuthorModalBtn, "light");
+    bindGlassSpring(closeAuthorModalBtn, "light");
+
+    if (openAuthorModalBtn && authorModal) {
+      openAuthorModalBtn.addEventListener("click", () => {
+        authorModal.classList.remove("hidden");
+        authorModal.style.display = "flex";
+        triggerHaptic("light");
+      });
+    }
+    if (closeAuthorModalBtn && authorModal) {
+      closeAuthorModalBtn.addEventListener("click", () => {
+        authorModal.classList.add("hidden");
+        authorModal.style.display = "none";
+        triggerHaptic("light");
+      });
+    }
+    if (authorModal) {
+      authorModal.addEventListener("click", (e) => {
+        if (e.target === authorModal) {
+          authorModal.classList.add("hidden");
+          authorModal.style.display = "none";
+        }
+      });
+    }
+
+    applyAuthorInfo();
+    startAutoQuotes();
+  </script>
+</body>
+</html>
